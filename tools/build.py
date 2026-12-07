@@ -7,16 +7,31 @@ import sys
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 import content_en, content_fr, content_ar  # noqa: E402
 import cap_content  # noqa: E402
+import mgmt_content  # noqa: E402
 
 SITE = pathlib.Path(__file__).resolve().parent.parent
 C = {"en": content_en, "fr": content_fr, "ar": content_ar}
 CAPC = {"en": cap_content.CAP_EN, "fr": cap_content.CAP_FR, "ar": cap_content.CAP_AR}
+MGMTC = {"en": mgmt_content.MGMT_EN, "fr": mgmt_content.MGMT_FR, "ar": mgmt_content.MGMT_AR}
 LANGMETA = {"en": ("en", "ltr"), "fr": ("fr", "ltr"), "ar": ("ar", "rtl")}
 TABS = [("en", "EN"), ("fr", "FR"), ("ar", "AR")]
 W1, W2 = content_en.SEC, content_en.HAN
 W3 = CAPC["en"]
-ORDER = [("SEC", W1), ("HAN", W2), ("CAP", W3)]
-DESCKEY = {"SEC": "w1_desc", "HAN": "w2_desc", "CAP": "w3_desc"}
+W4 = MGMTC["en"]
+ORDER = [("SEC", W1), ("HAN", W2), ("CAP", W3), ("MGMT", W4)]
+DESCKEY = {"SEC": "w1_desc", "HAN": "w2_desc", "CAP": "w3_desc", "MGMT": "w4_desc"}
+
+
+def content_for(key, lang):
+    if key == "CAP":
+        return CAPC[lang]
+    if key == "MGMT":
+        return MGMTC[lang]
+    return getattr(C[lang], key)
+
+
+def home_add(key, lang):
+    return cap_content.HOME_ADD[lang] if key == "CAP" else mgmt_content.MGMT_HOME_ADD[lang]
 
 CSS = """
 :root{--bg:#0a0a0c;--surface:#101014;--surface2:#15151b;--border:#23232a;--border2:#2f2f38;
@@ -384,14 +399,14 @@ def build_home(lang):
     home = "/"
     cards = []
     for i, (key, w) in enumerate(ORDER, 1):
-        wm = CAPC[lang] if key == "CAP" else getattr(C[lang], key)
+        wm = content_for(key, lang)
         link = f"/writeups/{wm['slug']}/" + lang_of(lang)
         cards.append(f"""
 <article class="wrow wrap reveal">
   <div class="wnum">0{i}</div>
   <div>
     <a class="wtitle" href="{link}">{e(wm["title"])}</a>
-    <p class="wdesc">{e(m[DESCKEY[key]] if DESCKEY[key] in m else cap_content.HOME_ADD[lang])}</p>
+    <p class="wdesc">{e(m[DESCKEY[key]] if DESCKEY[key] in m else home_add(key, lang))}</p>
     <div>{badge_platform(wm["platform"])}{badge_diff(wm["difficulty"])}{badge_status(wm["status"])}<span class="b">{e(wm["duration"])}</span><span class="b">{e(wm["readtime"])}</span></div>
   </div>
   <div class="wmeta">{e(wm["date"])}</div>
@@ -445,12 +460,12 @@ def build_home(lang):
 
 
 def build_article(key, w, lang):
-    m = CAPC[lang] if key == "CAP" else getattr(C[lang], key)
+    m = content_for(key, lang)
     langc, dirn = LANGMETA[lang]
     base = art_urls(w["slug"])
     home = "/"
     okey, ow = next((k, x) for k, x in ORDER if k != key)
-    om = CAPC[lang] if okey == "CAP" else getattr(C[lang], okey)
+    om = content_for(okey, lang)
     other_link = f"/writeups/{om['slug']}/" + lang_of(lang)
 
     toc, secs = [], []
@@ -582,6 +597,10 @@ LinkedIn: https://www.linkedin.com/in/hamza-el-mourabit-47986934b/
   the intended chain runs through credential roaming: w.zhang's DPAPI-sealed
   client certificate, the certificate-gated webmail, and the
   HTBA-SmartcardLogon template. Flags shown REDACTED on purpose.
+- **HTB Management** (Easy) — an AES-GCM-encrypted SPA hides the SSO vhost;
+  pre-auth Java deserialization on OpenAM's unfiltered `jato.clientSession`
+  (CVE-2026-33439), a GLPI XChaCha20-Poly1305 secret with the key beside the
+  database, and a sudo wildcard on rdiff-backup that backs /root up to /tmp.
 
 ## Adding a writeup
 

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Management — lwa7ch</title>
+<meta name="description" content="Une page vitrine qui eval un blob AES-GCM, un OpenAM 16.0.5 derrière un vhost que personne n&#x27;annonce, une CVE de désérialisation patchée à moitié, et un wildcard sudo qui finit en /root sauvegardé dans /tmp.">
+<meta name="theme-color" content="#0a0a0c">
+<meta property="og:title" content="Management — lwa7ch">
+<meta property="og:description" content="Une page vitrine qui eval un blob AES-GCM, un OpenAM 16.0.5 derrière un vhost que personne n&#x27;annonce, une CVE de désérialisation patchée à moitié, et un wildcard sudo qui finit en /root sauvegardé dans /tmp.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0c'/%3E%3Cpath d='M7 11l6 5-6 5' stroke='%23ff3b47' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M16 22h9' stroke='%23ff3b47' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="top wrap">
+  <a class="brand" href="/">lwa7ch<span class="caret">_</span></a>
+  <nav class="navr">
+    <a class="navlink" href="/">writeups</a>
+    <a class="navlink" href="https://github.com/vLWa7ch" target="_blank" rel="noopener">github</a>
+    <a class="navlink" href="https://www.linkedin.com/in/hamza-el-mourabit-47986934b/" target="_blank" rel="noopener">linkedin</a>
+    <nav class="langs" aria-label="language"><a href="/writeups/htb-management/" hreflang="en">EN</a><a class="on" href="/writeups/htb-management/fr/" hreflang="fr">FR</a><a href="/writeups/htb-management/ar/" hreflang="ar">AR</a></nav>
+  </nav>
+</header>
+<div class="progress" id="prog" aria-hidden="true"></div>
+<div class="arthead wrap">
+  <p class="crumb"><a href="/">lwa7ch_</a> / writeups / htb-management</p>
+  <h1 class="title">Management</h1>
+  <p class="subtitle">Une page vitrine qui eval un blob AES-GCM, un OpenAM 16.0.5 derrière un vhost que personne n&#x27;annonce, une CVE de désérialisation patchée à moitié, et un wildcard sudo qui finit en /root sauvegardé dans /tmp.</p>
+  <div class="meta"><span class="b">Hack The Box</span><span class="b med">Easy</span><span>2026-12-07</span><span>·</span><span>~1 h 10 min</span><span>·</span><span>9 min</span></div>
+  <div class="path"><span class="chip">nmap</span><span class="sep">→</span><span class="chip">app.enc</span><span class="sep">→</span><span class="chip">clé AES-GCM</span><span class="sep">→</span><span class="chip">vhost sso</span><span class="sep">→</span><span class="chip">OpenAM 16.0.5</span><span class="sep">→</span><span class="chip">jato.clientSession</span><span class="sep">→</span><span class="chip">RCE openam</span><span class="sep">→</span><span class="chip">GLPI</span><span class="sep">→</span><span class="chip">glpicrypt.key</span><span class="sep">→</span><span class="chip">XChaCha20</span><span class="sep">→</span><span class="chip">ssh owen</span><span class="sep">→</span><span class="chip">user.txt</span><span class="sep">→</span><span class="chip">wildcard sudo</span><span class="sep">→</span><span class="chip">rdiff-backup</span><span class="sep">→</span><span class="chip">root.txt</span></div>
+  <div class="meta" style="margin-top:10px"><span class="b">openam</span><span class="b">deserialization</span><span class="b">cve-2026-33439</span><span class="b">ldap</span><span class="b">opendj</span><span class="b">glpi</span><span class="b">xchacha20poly1305</span><span class="b">rdiff-backup</span><span class="b">sudo</span></div>
+</div>
+<div class="wrap">
+  <div class="layout">
+    <aside class="toc">
+      <div class="toch">toc</div>
+      <a href="#recon"><span class="n">01</span>Six ports, un seul parle</a><a href="#spa"><span class="n">02</span>La SPA qui eval son propre chiffré</a><a href="#sso"><span class="n">03</span>OpenAM 16.0.5 et la porte patchée</a><a href="#rce"><span class="n">04</span>RCE pré-auth en tant que openam</a><a href="#glpi"><span class="n">05</span>Le service desk sous le SSO</a><a href="#crypto"><span class="n">06</span>XChaCha20-Poly1305, AAD = le nonce</a><a href="#privesc"><span class="n">07</span>Un wildcard sudo sur rdiff-backup</a><a href="#wrap"><span class="n">08</span>Boucler la boucle</a>
+    </aside>
+    <article class="art">
+      <p class="reveal">Management est une box Easy qui cache presque tout ce qu&#x27;elle fait tourner. Le site public est une SPA marketing dont le vrai contenu est un bundle JavaScript chiffré en AES-GCM et obfusqué — la clé est dans le HTML qui le charge. Déchiffrer et désobfusquer ce bundle est l&#x27;étape de recon que la box n&#x27;annonce pas : c&#x27;est le seul endroit où le second virtual host, sso.management.htb, existe.</p><p class="reveal">Ensuite la chaîne : fingerprinter le fork Open Identity Platform d&#x27;OpenAM (16.0.5), constater que le patch de la célèbre CVE-2021-35464 ne couvrait qu&#x27;un des deux paramètres menant au même désérialiseur Java, et exploiter son jumeau non filtré (CVE-2026-33439) pour du RCE pré-auth en tant que openam. Le pivot passe par un service desk GLPI : sa config MySQL, son secret LDAP, et la clé XChaCha20-Poly1305 de GLPI — une énigme crypto où le détail de l&#x27;AAD est toute la réponse. Le mot de passe ouvre SSH en tant que owen, et le flag root tombe par un wildcard sudo sur rdiff-backup dont le * final transforme « read-only sur /opt/backup » en « read-write partout ».</p>
+      <section id="recon" class="reveal">
+<h2><span class="idx">01</span>Six ports, un seul parle</h2>
+<p>nginx sur 80/443, SSH, et un trio qui nomme aussitôt la stack : 1689 est un registre JMX RMI OpenDJ, 4444 le connecteur d&#x27;administration LDAPS avec CN=sso.management.htb, et 50389 le LDAP d&#x27;OpenDJ avec bind anonyme autorisé. La recherche anonyme est permise mais aveugle — les ACIs masquent chaque entrée sous dc=management,dc=htb — donc l&#x27;annuaire ne révèle que le vendeur : OpenDJ 5.0.3, Open Identity Platform Community.</p>
+<figure><img src="/assets/shots/mgmt/01-nmap.png" alt="22/80/443/1689/4444/50389. Le registre JMX balance org.opends.server.protocols.jmx — OpenDJ, pas de l&#x27;OpenLDAP standard." loading="lazy"><figcaption>22/80/443/1689/4444/50389. Le registre JMX balance org.opends.server.protocols.jmx — OpenDJ, pas de l&#x27;OpenLDAP standard.</figcaption></figure>
+</section><section id="spa" class="reveal">
+<h2><span class="idx">02</span>La SPA qui eval son propre chiffré</h2>
+<p>management.htb sert un squelette HTML : une div de chargement, une feuille de style, et un script qui fetch assets/app.enc, le déchiffre en AES-GCM avec une clé codée en dur dans la même page, et eval le résultat. Aucune seconde requête à deviner — toute l&#x27;application est ce blob.</p>
+<p>Dix lignes de Python avec AESGCM de cryptography le déchiffrent ; la sortie est du javascript-obfuscator avec un tableau de chaînes permuté. Extraire le tableau et le décoder remonte deux fragments qui n&#x27;apparaissent nulle part en clair : un e-mail pour le formulaire, et « sso.mana » + la suite d&#x27;un hôte que le bundle réassemble à l&#x27;exécution — https://sso.management.htb/. Aucun brute-force de sous-domaine n&#x27;était nécessaire ; la réponse était dans le chiffré.</p>
+<figure><img src="/assets/shots/mgmt/02-spa-decrypt.png" alt="Clé dans la page, chiffré à un fetch. 63863 octets d&#x27;Angular obfusqué après déchiffrement, 1287 chaînes récupérées du tableau." loading="lazy"><figcaption>Clé dans la page, chiffré à un fetch. 63863 octets d&#x27;Angular obfusqué après déchiffrement, 1287 chaînes récupérées du tableau.</figcaption></figure>
+<div class="box note"><div class="bt">Le chiffrement côté client est de l&#x27;encodage, pas du secret</div><p>Expédier la clé à côté du chiffré ne cache le contenu qu&#x27;à la vue distraite. Ce qu&#x27;il fait bien ici : vaincre grep et les wordlists de sous-domaines — le nom du vhost n&#x27;existe qu&#x27;après déchiffrement et réassemblage.</p></div>
+</section><section id="sso" class="reveal">
+<h2><span class="idx">03</span>OpenAM 16.0.5 et la porte patchée</h2>
+<p>sso.management.htb est un portail OpenAM : /openam/XUI/#login/, et le urlArgs du XUI fuite la version — v=16.0.5. Cela identifie le fork Open Identity Platform / 3A Systems de ForgeRock OpenAM, et pas du ForgeRock standard, ce qui compte car les exploits publics divergent.</p>
+<p>Le RCE pré-auth classique de cette lignée est la CVE-2021-35464 : le paramètre jato.pageSession, désérialisé par les view beans JATO. Le correctif 16.0.5 enveloppe ce chemin dans un WhitelistObjectInputStream d&#x27;une quarantaine de classes sûres, donc tous les PoC publics meurent en silence. Mais la lecture du JAR révèle un second paramètre, jato.clientSession, qui atteint un autre flux — ApplicationObjectInputStream.resolveClass() n&#x27;est que Class.forName, sans liste blanche. C&#x27;est la CVE-2026-33439 : même pièce, porte non gardée.</p>
+<pre class="cmd" data-cmd="curl -sk https://sso.management.htb/openam/XUI/ | grep -o &#x27;v=[0-9.]*&#x27;">curl -sk https://sso.management.htb/openam/XUI/ | grep -o &#x27;v=[0-9.]*&#x27;</pre>
+<figure><img src="/assets/shots/mgmt/03-oracle.png" alt="L&#x27;oracle aller-retour : renvoyer la valeur jato.pageSession de la page comme jato.clientSession — la page grossit de 209 octets et gagne un champ caché jato.clientSession, preuve du décodage + désérialisation sans exploiter quoi que ce soit." loading="lazy"><figcaption>L&#x27;oracle aller-retour : renvoyer la valeur jato.pageSession de la page comme jato.clientSession — la page grossit de 209 octets et gagne un champ caché jato.clientSession, preuve du décodage + désérialisation sans exploiter quoi que ce soit.</figcaption></figure>
+<div class="box warn"><div class="bt">Quand un patch nomme un paramètre, chassez ses jumeaux</div><p>Le correctif a blindé jato.pageSession et laissé jato.clientSession appeler le même désérialiseur via un getter paresseux. Greppez tous les appelants du sink, pas seulement celui cité par l&#x27;advisory.</p></div>
+</section><section id="rce" class="reveal">
+<h2><span class="idx">04</span>RCE pré-auth en tant que openam</h2>
+<p>Le PoC public de la CVE-2026-33439 construit un gadget PriorityQueue via les classes Click shadées d&#x27;OpenAM jusqu&#x27;au TemplatesImpl de Xalan. Un détail de build compte : le flux sérialisé doit être produit sur JDK 21 — le JDK 25 émet des objets que la JVM cible refuse de résoudre.</p>
+<p>La livraison est un GET sur un view bean JATO (PWResetUserValidation fonctionne) ; le gadget lit la commande dans un en-tête cmd et écrit stdout dans la réponse HTTP — chaque étape suivante est une requête. uid=996(openam).</p>
+<figure><img src="/assets/shots/mgmt/04-rce.png" alt="Build sur JDK 21, livraison sur /openam/ui/PWResetUserValidation, sortie dans le corps de réponse — pas de listener." loading="lazy"><figcaption>Build sur JDK 21, livraison sur /openam/ui/PWResetUserValidation, sortie dans le corps de réponse — pas de listener.</figcaption></figure>
+</section><section id="glpi" class="reveal">
+<h2><span class="idx">05</span>Le service desk sous le SSO</h2>
+<p>Le compte openam peut lire /opt/glpi — une installation GLPI en php-fpm contre un MariaDB local, sans vhost nginx propre. La config de GLPI est en clair par design : dbuser glpi, dbpassword 8rhu0L6Pw4Y7.</p>
+<p>La base glpidb contient l&#x27;intégration LDAP dans glpi_authldaps : le DN de bind cn=svc-glpi,ou=services,dc=management,dc=htb et son mot de passe — pas un hash, un blob chiffré, base64 de nonce||chiffré, avec la clé posée à côté de la config : /opt/glpi/config/glpicrypt.key, 32 octets bruts.</p>
+<figure><img src="/assets/shots/mgmt/05-glpi.png" alt="config_db.php donne la base, et la base donne le compte de synchronisation LDAP — chiffré au repos avec une clé lisible par le service web." loading="lazy"><figcaption>config_db.php donne la base, et la base donne le compte de synchronisation LDAP — chiffré au repos avec une clé lisible par le service web.</figcaption></figure>
+</section><section id="crypto" class="reveal">
+<h2><span class="idx">06</span>XChaCha20-Poly1305, AAD = le nonce</h2>
+<p>La forme du blob — nonce de 24 octets préfixé, clé de 32 octets — colle aussi bien au secretbox de libsodium qu&#x27;à XChaCha20-Poly1305, et le premier pari échoue à la vérification MAC sans diagnostic. Le source de GLPIKey tranche : XChaCha20-Poly1305-IETF, et le nonce est repassé en second argument comme donnée authentifiée additionnelle.</p>
+<p>Sans ce détail d&#x27;AAD, chaque tentative échoue à l&#x27;identique, quelle que soit la clé. Avec lui, le déchiffrement est un appel libnacl sur la machine attaquante : WpczC40GhTbk — le mot de passe LDAP de svc-glpi, et, pour corser, celui de owen en SSH.</p>
+<figure><img src="/assets/shots/mgmt/06-decrypt.png" alt="sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($string, $nonce, $nonce, $key) — l&#x27;argument AAD est le nonce lui-même. Toute l&#x27;énigme tient là." loading="lazy"><figcaption>sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($string, $nonce, $nonce, $key) — l&#x27;argument AAD est le nonce lui-même. Toute l&#x27;énigme tient là.</figcaption></figure>
+<div class="flagbox"><div class="lab">FLAG</div><div class="val">a3a6e4e6afd1df7ac6b51f37f341e02a</div></div>
+<div class="box note"><div class="bt">Lire le source, pas le chiffré</div><p>Deviner des constructions AEAD sur les longueurs gaspille des essais. GLPI publie GLPIKey.php ; la primitive, la longueur du nonce et l&#x27;AAD étrange y sont écrits noir sur blanc.</p></div>
+</section><section id="privesc" class="reveal">
+<h2><span class="idx">07</span>Un wildcard sudo sur rdiff-backup</h2>
+<p>ssh en tant que owen passe avec le mot de passe récupéré ; sudo -l montre une seule règle, construite pour paraître sûre : rdiff-backup en mode --server, restreint à /opt/backup, read-only. Le * final est le bug, deux fois.</p>
+<p>D&#x27;abord, un wildcard sudoers couvre toute la fin de ligne de commande, pas un argument. Ensuite, l&#x27;analyseur de rdiff-backup résout un drapeau répété en « le dernier gagne », donc ajouter --restrict-path / --restrict-mode read-write remplace la prison alors que la ligne matche toujours la règle. Le serveur sudoé a besoin d&#x27;un client : --remote-schema exécute la commande locale (non restreinte) de votre choix comme extrémité distante, et %s reçoit n&#x27;importe quel champ hôte parsé dans la location. Sauvegardez root:: — c&#x27;est-à-dire / — dans /tmp, et root.txt arrive à côté de la clé SSH de root, propriété de owen.</p>
+<figure><img src="/assets/shots/mgmt/08-root.png" alt="Le client est owen sans privilèges ; l&#x27;autre bout du tube est le serveur sudoé, désormais sans restriction. Le miroir de /root atterrit dans /tmp/rb." loading="lazy"><figcaption>Le client est owen sans privilèges ; l&#x27;autre bout du tube est le serveur sudoé, désormais sans restriction. Le miroir de /root atterrit dans /tmp/rb.</figcaption></figure>
+<div class="flagbox"><div class="lab">FLAG</div><div class="val">9135e779550755b75ef5d26188f1f532</div></div>
+<div class="box warn"><div class="bt">Des drapeaux restrictifs qui s&#x27;écrasent eux-mêmes</div><p>--restrict-path est un simple store dans l&#x27;argparse de rdiff-backup, pas un append. Une règle sudoers qui l&#x27;épingle doit interdire tout argument supplémentaire — un * final rend la confinement à l&#x27;utilisateur.</p></div>
+</section><section id="wrap" class="reveal">
+<h2><span class="idx">08</span>Boucler la boucle</h2>
+<p>Les deux flags soumis via l&#x27;API de la plateforme dans la même session — user puis root, machine_pwned true — la machine restant active pour l&#x27;orchestrateur. La leçon dépasse la box : le chiffrement livré au navigateur est une divulgation avec des étapes en plus, un patch borné à un paramètre laisse ses jumeaux en zero-day, et une clé symétrique rangée à côté de la base qu&#x27;elle protège transforme le chiffrement au repos en clair au repos.</p>
+<figure><img src="/assets/shots/mgmt/09-api.png" alt="Soumission des flags via l&#x27;API : user puis root — machine_pwned true." loading="lazy"><figcaption>Soumission des flags via l&#x27;API : user puis root — machine_pwned true.</figcaption></figure>
+</section>
+      <nav class="next">
+        <a href="/writeups/secdojo-windows-lab/fr/">← Deux machines, pas de domaine : du bait SCF au LFI à l&#x27;aveugle</a>
+        <a href="/">↑ writeups</a>
+      </nav>
+    </article>
+  </div>
+</div>
+<footer class="foot wrap">
+  <span>© 2026 Hamza El Mourabit — lwa7ch</span>
+  <a href="https://github.com/vLWa7ch" target="_blank" rel="noopener">github.com/vLWa7ch</a>
+</footer>
+<script>
+document.querySelectorAll('pre.cmd').forEach(function(pre){
+  var b=document.createElement('button');b.className='copy';b.type='button';b.textContent='copy';
+  b.addEventListener('click',function(){
+    var t=pre.getAttribute('data-cmd')||pre.textContent;
+    navigator.clipboard.writeText(t).then(function(){b.textContent='ok';setTimeout(function(){b.textContent='copy';},1300);});
+  });
+  pre.appendChild(b);
+});
+document.documentElement.classList.add('jfx');
+(function(){ // reading progress
+  var p = document.getElementById('prog');
+  if (!p) return;
+  var upd = function(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var v = max > 0 ? (h.scrollTop || document.body.scrollTop) / max : 0;
+    p.style.width = (v * 100).toFixed(2) + '%';
+  };
+  addEventListener('scroll', upd, {passive: true});
+  addEventListener('resize', upd);
+  upd();
+})();
+(function(){ // scroll reveals
+  var els = document.querySelectorAll('.reveal');
+  if (!els.length) return;
+  var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (rm || !('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+    });
+  }, {rootMargin: '0px 0px -6% 0px', threshold: 0.04});
+  els.forEach(function(el){ el.classList.add('pre'); io.observe(el); });
+  setTimeout(function(){ els.forEach(function(el){ el.classList.remove('pre'); }); }, 5000); // safety net
+})();
+(function(){ // terminal typing, line by line
+  var t = document.getElementById('term');
+  if (!t) return;
+  var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var lines = t.querySelectorAll('.ln');
+  if (rm || !lines.length) return;
+  var i = 0;
+  var tick = function(){
+    if (i >= lines.length) return;
+    lines[i].classList.add('typed');
+    var isCmd = !!lines[i].querySelector('.p') && lines[i].querySelector('.p').textContent.trim() !== '';
+    i++;
+    setTimeout(tick, isCmd ? 420 : 130);
+  };
+  setTimeout(tick, 300);
+})();
+(function(){ // toc scrollspy
+  var toc = document.querySelector('.toc');
+  if (!toc || !('IntersectionObserver' in window)) return;
+  var links = {};
+  toc.querySelectorAll('a').forEach(function(a){ links[a.getAttribute('href').slice(1)] = a; });
+  var secs = document.querySelectorAll('article.art section[id]');
+  if (!secs.length) return;
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting && links[en.target.id]) {
+        toc.querySelectorAll('a.cur').forEach(function(x){ x.classList.remove('cur'); });
+        links[en.target.id].classList.add('cur');
+      }
+    });
+  }, {rootMargin: '-12% 0px -72% 0px'});
+  secs.forEach(function(s){ io.observe(s); });
+})();
+(function(){ // decode/scramble the hero title
+  var h = document.getElementById('hero-h1');
+  if (!h) return;
+  var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var caret = h.querySelector('.red');
+  var target = h.textContent.replace(/_$/, '');
+  if (rm || !target) return;
+  var glyphs = '#@$%&*+=<>/[]{}—';
+  var q = [], frame = 0;
+  for (var i = 0; i < target.length; i++) {
+    var start = Math.floor(Math.random() * 18);
+    var end = start + Math.floor(Math.random() * 18) + 12;
+    q.push({ start: frame + start, end: frame + end, ch: target[i] });
+  }
+  h.textContent = '';
+  var out = document.createElement('span');
+  h.appendChild(out);
+  var iv = setInterval(function() {
+    var txt = '', complete = 0;
+    for (var i = 0; i < q.length; i++) {
+      var it = q[i];
+      if (frame >= it.end) { txt += it.ch; complete++; }
+      else if (frame >= it.start) { txt += (it.ch === ' ') ? ' ' : glyphs.charAt(Math.floor(Math.random() * glyphs.length)); }
+      else { txt += ' '; }
+    }
+    out.textContent = txt;
+    frame += 1.4;
+    if (complete === q.length) {
+      clearInterval(iv);
+      out.textContent = target;
+      if (caret) h.appendChild(caret);
+    }
+  }, 32);
+})();
+(function(){ // figure fade-in on load
+  document.querySelectorAll('figure img').forEach(function(im){
+    if (im.complete && im.naturalWidth > 0) { im.classList.add('ld'); return; }
+    im.addEventListener('load', function(){ im.classList.add('ld'); });
+    im.addEventListener('error', function(){ im.classList.add('ld'); });
+  });
+})();
+</script>
+</body>
+</html>

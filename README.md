@@ -16,6 +16,10 @@ LinkedIn: https://www.linkedin.com/in/hamza-el-mourabit-47986934b/
   the intended chain runs through credential roaming: w.zhang's DPAPI-sealed
   client certificate, the certificate-gated webmail, and the
   HTBA-SmartcardLogon template. Flags shown REDACTED on purpose.
+- **HTB Management** (Easy) — an AES-GCM-encrypted SPA hides the SSO vhost;
+  pre-auth Java deserialization on OpenAM's unfiltered `jato.clientSession`
+  (CVE-2026-33439), a GLPI XChaCha20-Poly1305 secret with the key beside the
+  database, and a sudo wildcard on rdiff-backup that backs /root up to /tmp.
 
 ## Adding a writeup
 
