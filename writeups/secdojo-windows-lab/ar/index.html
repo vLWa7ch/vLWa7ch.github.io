@@ -36,6 +36,10 @@
 </div>
 <div class="wrap">
   <div class="layout">
+    <aside class="toc">
+      <div class="toch">toc</div>
+      <a href="#vpn"><span class="n">01</span>أقِم النفق أولًا</a><a href="#recon"><span class="n">02</span>ما تقوله المنافذ</a><a href="#smb"><span class="n">03</span>المصافحة التي حسمت كل شيء</a><a href="#shares"><span class="n">04</span>Guest يستطيع الكتابة</a><a href="#bait"><span class="n">05</span>الطُعم، بايتًا بايت</a><a href="#responder"><span class="n">06</span>Responder وفخّاه الاثنان</a><a href="#crack"><span class="n">07</span>نظّف الفضلات، ثم ثلاث ثوانٍ من john</a><a href="#flag1"><span class="n">08</span>‏WinRM و Pwn3d! والـ flag الأول</a><a href="#post"><span class="n">09</span>ما يمنحك الجهاز بعد ذلك</a><a href="#refus"><span class="n">10</span>‏marphaloush: خريطة الرفض</a><a href="#shortname"><span class="n">11</span>أوراكل 8.3</a><a href="#lfi"><span class="n">12</span>‏Marpha يقرأ أي ملف تسمّيه</a><a href="#deadends"><span class="n">13</span>الطرق المسدودة، مُسعَّرة</a><a href="#defense"><span class="n">14</span>لو كنت المدافع</a>
+    </aside>
     <article class="art">
       <p class="reveal">يمنحك المختبر جهازَي Windows Server 2012 R2 عبر ملف OpenVPN ولا شيء غير ذلك. tom على 10.8.0.100 و marphaloush على 10.8.0.101. خطئي الأول كان أن قرأت «مختبر Windows» بوصفه «مختبر Active Directory»، فأمضيت الدقائق الأولى بحثًا عن DC و SPN ونطاق. مسح المنافذ كان قد أجاب سلفًا: لا 88 ولا 389 ولا 464. خادمان مستقلان في workgroup، لكلٍّ منهما قاعدة SAM محلية. حين قبلت ما تقوله البصمة، سقط المختبر في أقل من ساعتين.</p><p class="reveal">هذا هو المسار كاملًا مع المخرجات الحقيقية كما ظهرت تمامًا. الطرق المسدودة موجودة هنا أيضًا، لأنها في هذا الصندوق تحمل نصف الدرس: كل هجمات Windows الكلاسيكية ميتة بالتصميم، والسلسلة التي تعمل مبنية من تسريبات صغيرة متشابكة.</p>
       <section id="vpn" class="reveal">
@@ -132,10 +136,6 @@ john --wordlist=/usr/share/wordlists/rockyou.txt --format=netntlmv2 h.txt</pre>
         <a href="/">↑ writeups</a>
       </nav>
     </article>
-    <aside class="toc">
-      <div class="toch">toc</div>
-      <a href="#vpn"><span class="n">01</span>أقِم النفق أولًا</a><a href="#recon"><span class="n">02</span>ما تقوله المنافذ</a><a href="#smb"><span class="n">03</span>المصافحة التي حسمت كل شيء</a><a href="#shares"><span class="n">04</span>Guest يستطيع الكتابة</a><a href="#bait"><span class="n">05</span>الطُعم، بايتًا بايت</a><a href="#responder"><span class="n">06</span>Responder وفخّاه الاثنان</a><a href="#crack"><span class="n">07</span>نظّف الفضلات، ثم ثلاث ثوانٍ من john</a><a href="#flag1"><span class="n">08</span>‏WinRM و Pwn3d! والـ flag الأول</a><a href="#post"><span class="n">09</span>ما يمنحك الجهاز بعد ذلك</a><a href="#refus"><span class="n">10</span>‏marphaloush: خريطة الرفض</a><a href="#shortname"><span class="n">11</span>أوراكل 8.3</a><a href="#lfi"><span class="n">12</span>‏Marpha يقرأ أي ملف تسمّيه</a><a href="#deadends"><span class="n">13</span>الطرق المسدودة، مُسعَّرة</a><a href="#defense"><span class="n">14</span>لو كنت المدافع</a>
-    </aside>
   </div>
 </div>
 <footer class="foot wrap">

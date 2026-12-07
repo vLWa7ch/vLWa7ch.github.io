@@ -36,6 +36,10 @@
 </div>
 <div class="wrap">
   <div class="layout">
+    <aside class="toc">
+      <div class="toch">toc</div>
+      <a href="#fingerprint"><span class="n">01</span>Quatre ports, dont un est un piège</a><a href="#vpnlayers"><span class="n">02</span>Deux VPN de profondeur</a><a href="#clock"><span class="n">03</span>Le DC qui vit dans le futur</a><a href="#kerberos"><span class="n">04</span>Kerberos ou rien</a><a href="#surface"><span class="n">05</span>La vraie surface, une fois dedans</a><a href="#kerberoast"><span class="n">06</span>Kerberoast : un SPN, pas de RC4</a><a href="#bloodhound"><span class="n">07</span>BloodHound dit non</a><a href="#users"><span class="n">08</span>Lire l&#x27;annuaire</a><a href="#roaming"><span class="n">09</span>Credential roaming, le sujet du lab</a><a href="#dpapi"><span class="n">10</span>DPAPI : reconstruire, vérifier, et s&#x27;arrêter</a><a href="#unlock"><span class="n">11</span>Le mot de passe qui déverrouille tout</a><a href="#blobs"><span class="n">12</span>Ce qui dormait dans LDAP</a><a href="#smtp"><span class="n">13</span>La porte mail</a><a href="#adcs"><span class="n">14</span>ADCS : 35 templates, aucun ESC</a><a href="#wall"><span class="n">15</span>Le mur 403</a><a href="#deadends"><span class="n">16</span>Impasses, chiffrées</a><a href="#chain"><span class="n">17</span>La chaîne, reconstruite de bout en bout</a>
+    </aside>
     <article class="art">
       <p class="reveal">Handler est un lab Active Directory de tier insane, et ceci n&#x27;est pas un tour d&#x27;honneur. Au moment de publier, je détiens un accès interne profond à htb-airways.htb et zéro flag. Je publie quand même, pour deux raisons : ce lab est une masterclass de « on désactive chaque mouvement de votre playbook AD habituel », et écrire l&#x27;état est ce qui fait démarrer la prochaine session vite.</p><p class="reveal">On commence auditeur externe, ext.dmalik, avec un credential fourni. Le domaine a le NTLM désactivé dans les deux sens, le signing LDAP avec channel binding, le signing SMB, LLMNR off, pas de délégation, pas de gMSA, pas de LAPS, pas de trust. BloodHound revient avec zéro edge abusable pour tout ce que je détiens. Quel que soit le chemin voulu, ce n&#x27;est pas un edge de graphe.</p>
       <section id="fingerprint" class="reveal">
@@ -156,10 +160,6 @@ print(&quot;decrypted:&quot;, mks)&#x27;</pre>
         <a href="/">↑ writeups</a>
       </nav>
     </article>
-    <aside class="toc">
-      <div class="toch">toc</div>
-      <a href="#fingerprint"><span class="n">01</span>Quatre ports, dont un est un piège</a><a href="#vpnlayers"><span class="n">02</span>Deux VPN de profondeur</a><a href="#clock"><span class="n">03</span>Le DC qui vit dans le futur</a><a href="#kerberos"><span class="n">04</span>Kerberos ou rien</a><a href="#surface"><span class="n">05</span>La vraie surface, une fois dedans</a><a href="#kerberoast"><span class="n">06</span>Kerberoast : un SPN, pas de RC4</a><a href="#bloodhound"><span class="n">07</span>BloodHound dit non</a><a href="#users"><span class="n">08</span>Lire l&#x27;annuaire</a><a href="#roaming"><span class="n">09</span>Credential roaming, le sujet du lab</a><a href="#dpapi"><span class="n">10</span>DPAPI : reconstruire, vérifier, et s&#x27;arrêter</a><a href="#unlock"><span class="n">11</span>Le mot de passe qui déverrouille tout</a><a href="#blobs"><span class="n">12</span>Ce qui dormait dans LDAP</a><a href="#smtp"><span class="n">13</span>La porte mail</a><a href="#adcs"><span class="n">14</span>ADCS : 35 templates, aucun ESC</a><a href="#wall"><span class="n">15</span>Le mur 403</a><a href="#deadends"><span class="n">16</span>Impasses, chiffrées</a><a href="#chain"><span class="n">17</span>La chaîne, reconstruite de bout en bout</a>
-    </aside>
   </div>
 </div>
 <footer class="foot wrap">

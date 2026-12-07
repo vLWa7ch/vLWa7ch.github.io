@@ -61,6 +61,10 @@ h1.big .red{color:var(--red)}
 .marqin span{font-family:var(--mono);font-size:12px;color:var(--muted);padding:0 16px}
 .marqin b{color:var(--red);font-weight:400}
 @keyframes marq{to{transform:translateX(-50%)}}
+.pulse{height:30px;margin:26px 0 0;opacity:.6;overflow:hidden}
+.pulse svg{display:block;width:100%;height:100%}
+.pulse polyline{fill:none;stroke:var(--red);stroke-width:1.6;stroke-dasharray:7 5;animation:dashflow 1.1s linear infinite}
+@keyframes dashflow{to{stroke-dashoffset:-12}}
 .term{font-family:var(--mono);font-size:13px;line-height:1.85;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:22px 24px;color:var(--muted);max-width:680px;direction:ltr;text-align:left;margin:26px 0 0}
 .term .ln{display:grid;grid-template-columns:1.4em 1fr;column-gap:.7em}
 .term .p{color:var(--green);user-select:none}
@@ -94,7 +98,7 @@ h1.title{font-size:clamp(26px,4vw,37px);line-height:1.14;letter-spacing:-.015em;
 .path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:24px 0 8px;font-family:var(--mono);font-size:11.5px}
 .chip{border:1px solid var(--border2);border-radius:999px;padding:4px 11px;color:var(--muted);background:var(--surface)}
 .sep{color:var(--red);font-size:10px;user-select:none}
-.layout{display:grid;grid-template-columns:minmax(0,780px) 215px;gap:58px;padding-bottom:72px;align-items:start}
+.layout{display:grid;grid-template-columns:212px minmax(0,780px);gap:58px;padding-bottom:72px;align-items:start}
 .layout>*{min-width:0}
 .art{min-width:0}
 figure{margin:22px 0 28px;min-width:0}
@@ -110,8 +114,8 @@ html.jfx .reveal.pre h2::after{width:0}
 html.jfx .reveal.pre.in h2::after{width:64px;transition:width .7s cubic-bezier(.2,.7,.3,1) .2s}
 h2 .idx{font-family:var(--mono);font-size:13px;color:var(--red);font-weight:700;flex:none}
 .art p{margin:0 0 17px;color:var(--soft);max-width:70ch}
-figure{margin:22px 0 28px}
-figure img{width:100%;height:auto;display:block;border-radius:9px;border:1px solid var(--border)}
+figure{margin:22px 0 28px;min-width:0}
+figure img{width:100%;height:auto;display:block;border-radius:10px}
 figcaption{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-top:10px}
 pre.cmd{position:relative;direction:ltr;text-align:left;background:#0d0d11;border:1px solid var(--border);border-radius:9px;padding:17px 56px 17px 18px;font-family:var(--mono);font-size:12.5px;line-height:1.7;overflow-x:auto;color:#d6d2cc;white-space:pre;margin:20px 0 24px;scrollbar-width:thin;scrollbar-color:#33333c transparent}
 pre.cmd::-webkit-scrollbar{height:8px}
@@ -119,7 +123,13 @@ pre.cmd::-webkit-scrollbar-thumb{background:#33333c;border-radius:4px}
 pre.cmd::-webkit-scrollbar-track{background:transparent}
 .copy{position:absolute;top:9px;right:9px;font-family:var(--mono);font-size:10.5px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:4px 9px;cursor:pointer}
 .copy:hover{color:var(--red)}
-.flagbox{margin:28px 0;border:1px solid rgba(255,59,71,.42);background:var(--red-bg);border-radius:9px;padding:18px 20px}
+.pulse{height:30px;margin:26px 0 0;opacity:.6;overflow:hidden}
+.pulse svg{display:block;width:100%;height:100%}
+.pulse polyline{fill:none;stroke:var(--red);stroke-width:1.6;stroke-dasharray:7 5;animation:dashflow 1.1s linear infinite}
+@keyframes dashflow{to{stroke-dashoffset:-12}}
+.flagbox{position:relative;margin:28px 0;border:1px solid rgba(255,59,71,.42);background:var(--red-bg);border-radius:9px;padding:26px 20px 18px;overflow:hidden}
+.flagbox::before{content:"";position:absolute;top:0;left:0;right:0;height:7px;background:repeating-linear-gradient(-45deg,var(--red) 0 9px,#2a0d11 9px 18px);animation:hazslide 2.6s linear infinite}
+@keyframes hazslide{to{background-position:25.45px 0}}
 .flagbox .lab{font-family:var(--mono);font-size:10.5px;color:var(--red);letter-spacing:.2em;margin-bottom:9px}
 .flagbox .val{font-family:var(--mono);font-size:14px;color:var(--text);word-break:break-all;direction:ltr;text-align:left}
 .box{border:1px solid var(--border);background:var(--surface);border-radius:9px;padding:18px 20px;margin:24px 0}
@@ -164,7 +174,7 @@ html.jfx figure img{opacity:0;transition:opacity .5s ease}
 html.jfx figure img.ld{opacity:1}
 .toc a.cur{color:var(--red)}
 .toc a.cur .n{color:var(--red)}
-@media (prefers-reduced-motion:reduce){.brand .caret,.tcaret,.now .dot,.hero::before,.hero::after,.marqin,.heroin{animation:none!important}.progress{transition:none}html.jfx .reveal.pre{opacity:1;transform:none;filter:none;transition:none}html.jfx .term .ln{opacity:1;animation:none}html.jfx figure img{opacity:1;transition:none}}
+@media (prefers-reduced-motion:reduce){.brand .caret,.tcaret,.now .dot,.hero::before,.hero::after,.marqin,.heroin,.flagbox::before{animation:none!important}.pulse polyline{animation:none!important}.progress{transition:none}html.jfx .reveal.pre{opacity:1;transform:none;filter:none;transition:none}html.jfx .term .ln{opacity:1;animation:none}html.jfx figure img{opacity:1;transition:none}}
 @media (max-width:1020px){.layout{grid-template-columns:1fr}.toc{display:none}.wrow{grid-template-columns:44px minmax(0,1fr)}.wmeta{grid-column:2;text-align:start;padding-top:0}}
 @media (max-width:600px){body{font-size:15px}.term{font-size:12px}h2{font-size:20px}.wtitle{font-size:19px}.wmeta{display:none}pre.cmd{font-size:11.5px;padding:14px 48px 14px 14px}}
 """
@@ -390,6 +400,14 @@ def build_home(lang):
             "LFI", "DPAPI", "credential roaming", "AD CS", "Kerberoast", "BloodHound",
             "secretsdump", "WinRM", "smartcard logon"]
     marq = ("".join(f"<span>{t}</span><b>✦</b>" for t in TECH)) * 2
+    # zigzag "pulse" divider: ECG-style polyline, dashes flow along it
+    zp, x = [], 0
+    while x < 1260:
+        zp += [f"{x},22", f"{x+70},22", f"{x+82},7", f"{x+96},35", f"{x+108},22", f"{x+160},22"]
+        x += 180
+    zpts = " ".join(zp)
+    pulse = (f'<div class="pulse" aria-hidden="true"><svg viewBox="0 0 1260 42" '
+             f'preserveAspectRatio="none"><polyline points="{zpts}"/></svg></div>')
     body = f"""
 <div class="hero wrap">
   <p class="kicker heroin"><span class="k">❯</span> {e(m["kicker"])}</p>
@@ -400,6 +418,7 @@ def build_home(lang):
   <p class="statsline heroin d4">{e(m["stats"])}</p>
 </div>
 <div class="marq" aria-hidden="true"><div class="marqin">{marq}</div></div>
+{pulse}
 <div class="wrap">
   <p class="listhead">writeups</p>
   {''.join(cards)}
@@ -480,18 +499,18 @@ def build_article(w, lang):
 </div>
 <div class="wrap">
   <div class="layout">
+    <aside class="toc">
+      <div class="toch">toc</div>
+      {''.join(toc)}
+    </aside>
     <article class="art">
       {''.join(f'<p class="reveal">{e(p)}</p>' for p in m["intro"])}
       {''.join(secs)}
       <nav class="next">
         <a href="{other_link}">← {e(om["title"])}</a>
-        <a href="{home}">↑ writeups</a>
+        <a href="/">↑ writeups</a>
       </nav>
     </article>
-    <aside class="toc">
-      <div class="toch">toc</div>
-      {''.join(toc)}
-    </aside>
   </div>
 </div>
 <footer class="foot wrap">

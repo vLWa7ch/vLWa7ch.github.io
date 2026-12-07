@@ -36,6 +36,10 @@
 </div>
 <div class="wrap">
   <div class="layout">
+    <aside class="toc">
+      <div class="toch">toc</div>
+      <a href="#vpn"><span class="n">01</span>Le tunnel d&#x27;abord</a><a href="#recon"><span class="n">02</span>Ce que disent les ports</a><a href="#smb"><span class="n">03</span>Le handshake qui a tout décidé</a><a href="#shares"><span class="n">04</span>Guest peut écrire</a><a href="#bait"><span class="n">05</span>Le bait, octet par octet</a><a href="#responder"><span class="n">06</span>Responder et ses deux pièges</a><a href="#crack"><span class="n">07</span>Nettoyer les déchets, puis trois secondes de john</a><a href="#flag1"><span class="n">08</span>WinRM, Pwn3d!, flag 1</a><a href="#post"><span class="n">09</span>Ce que la machine vous donne ensuite</a><a href="#refus"><span class="n">10</span>marphaloush : la carte des refus</a><a href="#shortname"><span class="n">11</span>L&#x27;oracle 8.3</a><a href="#lfi"><span class="n">12</span>Marpha lit n&#x27;importe quel fichier nommé</a><a href="#deadends"><span class="n">13</span>Impasses, chiffrées</a><a href="#defense"><span class="n">14</span>Si j&#x27;étais le défenseur</a>
+    </aside>
     <article class="art">
       <p class="reveal">Le lab vous donne deux Windows Server 2012 R2 derrière un profil OpenVPN, et rien d&#x27;autre. tom sur 10.8.0.100, marphaloush sur 10.8.0.101. Ma première erreur a été de lire « lab Windows » comme « lab Active Directory » : j&#x27;ai passé les premières minutes à chercher un DC, des SPN, un domaine. Le scan de ports avait déjà répondu. Ni 88, ni 389, ni 464. Deux serveurs standalone en workgroup, chacun avec sa SAM locale. Une fois ce constat accepté, le lab est tombé en moins de deux heures.</p><p class="reveal">Voici le chemin complet avec les sorties réelles, rendues exactement telles qu&#x27;elles sont apparues. Les impasses y sont aussi, parce que sur cette machine elles portent la moitié de la leçon : presque toutes les attaques Windows classiques sont mortes par design, et la chaîne qui marche est un empilement de petites fuites.</p>
       <section id="vpn" class="reveal">
@@ -132,10 +136,6 @@ john --wordlist=/usr/share/wordlists/rockyou.txt --format=netntlmv2 h.txt</pre>
         <a href="/">↑ writeups</a>
       </nav>
     </article>
-    <aside class="toc">
-      <div class="toch">toc</div>
-      <a href="#vpn"><span class="n">01</span>Le tunnel d&#x27;abord</a><a href="#recon"><span class="n">02</span>Ce que disent les ports</a><a href="#smb"><span class="n">03</span>Le handshake qui a tout décidé</a><a href="#shares"><span class="n">04</span>Guest peut écrire</a><a href="#bait"><span class="n">05</span>Le bait, octet par octet</a><a href="#responder"><span class="n">06</span>Responder et ses deux pièges</a><a href="#crack"><span class="n">07</span>Nettoyer les déchets, puis trois secondes de john</a><a href="#flag1"><span class="n">08</span>WinRM, Pwn3d!, flag 1</a><a href="#post"><span class="n">09</span>Ce que la machine vous donne ensuite</a><a href="#refus"><span class="n">10</span>marphaloush : la carte des refus</a><a href="#shortname"><span class="n">11</span>L&#x27;oracle 8.3</a><a href="#lfi"><span class="n">12</span>Marpha lit n&#x27;importe quel fichier nommé</a><a href="#deadends"><span class="n">13</span>Impasses, chiffrées</a><a href="#defense"><span class="n">14</span>Si j&#x27;étais le défenseur</a>
-    </aside>
   </div>
 </div>
 <footer class="foot wrap">

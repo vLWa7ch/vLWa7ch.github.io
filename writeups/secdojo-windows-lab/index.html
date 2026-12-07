@@ -36,6 +36,10 @@
 </div>
 <div class="wrap">
   <div class="layout">
+    <aside class="toc">
+      <div class="toch">toc</div>
+      <a href="#vpn"><span class="n">01</span>Get the tunnel up first</a><a href="#recon"><span class="n">02</span>What the ports say</a><a href="#smb"><span class="n">03</span>The handshake that decided everything</a><a href="#shares"><span class="n">04</span>Guest can write</a><a href="#bait"><span class="n">05</span>The bait, byte by byte</a><a href="#responder"><span class="n">06</span>Responder and its two traps</a><a href="#crack"><span class="n">07</span>Strip the junk, then three seconds of john</a><a href="#flag1"><span class="n">08</span>WinRM, Pwn3d!, flag 1</a><a href="#post"><span class="n">09</span>What the box hands you after that</a><a href="#refus"><span class="n">10</span>marphaloush: the map of refusals</a><a href="#shortname"><span class="n">11</span>The 8.3 oracle</a><a href="#lfi"><span class="n">12</span>Marpha reads any file you name</a><a href="#deadends"><span class="n">13</span>Dead ends, priced</a><a href="#defense"><span class="n">14</span>If I were the defender</a>
+    </aside>
     <article class="art">
       <p class="reveal">The lab hands you two Windows Server 2012 R2 machines over an OpenVPN profile and nothing else. tom at 10.8.0.100, marphaloush at 10.8.0.101. My first mistake was reading &quot;Windows lab&quot; as &quot;Active Directory lab&quot;: I spent the opening minutes hunting for a DC, SPNs, a domain. The port scan had already answered that. No 88, no 389, no 464. Two standalone servers in a workgroup, each with its own local SAM. Once I accepted what the fingerprint was telling me, the lab fell in under two hours.</p><p class="reveal">This is the full path with the real outputs, rendered exactly as they appeared. The dead ends are in here too, because on this box they carry half the lesson: nearly every classic Windows attack is dead by design, and the chain that works is built out of small leaks chained together.</p>
       <section id="vpn" class="reveal">
@@ -132,10 +136,6 @@ john --wordlist=/usr/share/wordlists/rockyou.txt --format=netntlmv2 h.txt</pre>
         <a href="/">↑ writeups</a>
       </nav>
     </article>
-    <aside class="toc">
-      <div class="toch">toc</div>
-      <a href="#vpn"><span class="n">01</span>Get the tunnel up first</a><a href="#recon"><span class="n">02</span>What the ports say</a><a href="#smb"><span class="n">03</span>The handshake that decided everything</a><a href="#shares"><span class="n">04</span>Guest can write</a><a href="#bait"><span class="n">05</span>The bait, byte by byte</a><a href="#responder"><span class="n">06</span>Responder and its two traps</a><a href="#crack"><span class="n">07</span>Strip the junk, then three seconds of john</a><a href="#flag1"><span class="n">08</span>WinRM, Pwn3d!, flag 1</a><a href="#post"><span class="n">09</span>What the box hands you after that</a><a href="#refus"><span class="n">10</span>marphaloush: the map of refusals</a><a href="#shortname"><span class="n">11</span>The 8.3 oracle</a><a href="#lfi"><span class="n">12</span>Marpha reads any file you name</a><a href="#deadends"><span class="n">13</span>Dead ends, priced</a><a href="#defense"><span class="n">14</span>If I were the defender</a>
-    </aside>
   </div>
 </div>
 <footer class="foot wrap">

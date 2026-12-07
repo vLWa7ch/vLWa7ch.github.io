@@ -36,6 +36,10 @@
 </div>
 <div class="wrap">
   <div class="layout">
+    <aside class="toc">
+      <div class="toch">toc</div>
+      <a href="#fingerprint"><span class="n">01</span>أربعة منافذ، أحدها فخّ</a><a href="#vpnlayers"><span class="n">02</span>نفقان في العمق</a><a href="#clock"><span class="n">03</span>الـ DC الذي يعيش في المستقبل</a><a href="#kerberos"><span class="n">04</span>‏Kerberos أو لا شيء</a><a href="#surface"><span class="n">05</span>السطح الحقيقي، بعد الدخول</a><a href="#kerberoast"><span class="n">06</span>‏Kerberoast: SPN واحد، بلا RC4</a><a href="#bloodhound"><span class="n">07</span>‏BloodHound يقول لا</a><a href="#users"><span class="n">08</span>قراءة الدليل</a><a href="#roaming"><span class="n">09</span>‏Credential roaming، موضوع المختبر</a><a href="#dpapi"><span class="n">10</span>‏DPAPI: أعد البناء، تحقّق، وتوقّف</a><a href="#unlock"><span class="n">11</span>كلمة المرور التي تفتح كل شيء</a><a href="#blobs"><span class="n">12</span>ما كان نائمًا في LDAP</a><a href="#smtp"><span class="n">13</span>باب البريد</a><a href="#adcs"><span class="n">14</span>‏ADCS: خمسة وثلاثون قالبًا، ولا ESC</a><a href="#wall"><span class="n">15</span>جدار الـ 403</a><a href="#deadends"><span class="n">16</span>الطرق المسدودة، مُسعَّرة</a><a href="#chain"><span class="n">17</span>السلسلة، معاد بناؤها من أولها إلى آخرها</a>
+    </aside>
     <article class="art">
       <p class="reveal">Handler مختبر Active Directory من الفئة Insane، وهذه ليست جولة تكريم. لحظة النشر أمتلك وصولًا داخليًا عميقًا إلى htb-airways.htb وصفر flag. أنشر رغم ذلك لسببين: المختبر درسٌ متقدّم في تعطيل كل حركة من كتاب اللعب المعتاد، وكتابة الحالة هي ما يجعل الجلسة القادمة تبدأ سريعًا.</p><p class="reveal">تبدأ مدقّقًا خارجيًا ext.dmalik باعتماد واحد معطى. النطاق معطِّل للـ NTLM في الاتجاهين، ومفروض عليه توقيع LDAP مع channel binding وتوقيع SMB و LLMNR مطفأ، ولا delegation ولا gMSA ولا LAPS ولا trust. يعود BloodHound بصفر حواف قابلة للاستغلال لكل ما أمتلك. أيًّا كان المسار المقصود، فهو ليس حافة في الرسم البياني.</p>
       <section id="fingerprint" class="reveal">
@@ -156,10 +160,6 @@ print(&quot;decrypted:&quot;, mks)&#x27;</pre>
         <a href="/">↑ writeups</a>
       </nav>
     </article>
-    <aside class="toc">
-      <div class="toch">toc</div>
-      <a href="#fingerprint"><span class="n">01</span>أربعة منافذ، أحدها فخّ</a><a href="#vpnlayers"><span class="n">02</span>نفقان في العمق</a><a href="#clock"><span class="n">03</span>الـ DC الذي يعيش في المستقبل</a><a href="#kerberos"><span class="n">04</span>‏Kerberos أو لا شيء</a><a href="#surface"><span class="n">05</span>السطح الحقيقي، بعد الدخول</a><a href="#kerberoast"><span class="n">06</span>‏Kerberoast: SPN واحد، بلا RC4</a><a href="#bloodhound"><span class="n">07</span>‏BloodHound يقول لا</a><a href="#users"><span class="n">08</span>قراءة الدليل</a><a href="#roaming"><span class="n">09</span>‏Credential roaming، موضوع المختبر</a><a href="#dpapi"><span class="n">10</span>‏DPAPI: أعد البناء، تحقّق، وتوقّف</a><a href="#unlock"><span class="n">11</span>كلمة المرور التي تفتح كل شيء</a><a href="#blobs"><span class="n">12</span>ما كان نائمًا في LDAP</a><a href="#smtp"><span class="n">13</span>باب البريد</a><a href="#adcs"><span class="n">14</span>‏ADCS: خمسة وثلاثون قالبًا، ولا ESC</a><a href="#wall"><span class="n">15</span>جدار الـ 403</a><a href="#deadends"><span class="n">16</span>الطرق المسدودة، مُسعَّرة</a><a href="#chain"><span class="n">17</span>السلسلة، معاد بناؤها من أولها إلى آخرها</a>
-    </aside>
   </div>
 </div>
 <footer class="foot wrap">

@@ -8,12 +8,14 @@ import xml.sax.saxutils as X
 sys.path.insert(0, "/home/kali/.local/share/pipx/venvs/pyclishot/lib/python3.13/site-packages")
 from pyclishot.render import svg_to_png
 
-FS = 15.5          # font size
-LH = 26            # line height
-PAD_X = 30
-PAD_Y = 26
-COLS = 94          # wrap width in chars
-W = 940            # logical width
+FS = 16          # font size
+LH = 27          # line height
+PAD_X = 28
+DOTS_Y = 26      # traffic-light dots row
+PAD_TOP = 58     # code starts below the dots
+PAD_BOT = 26
+COLS = 88        # wrap width in chars
+W = 880          # logical width
 
 RED = "#ff3b47"
 GREEN = "#3ddc84"
@@ -73,13 +75,17 @@ def render(out_png, pairs):
                 col = out_color(ol)
                 for k, wln in enumerate(wrap(ol, "  ")):
                     lines.append([(wln, col, False)])
-    H = PAD_Y * 2 + LH * max(len(lines), 1)
+    H = PAD_TOP + PAD_BOT + LH * max(len(lines), 1)
 
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
         f'<rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="10" fill="#0d0d11" stroke="#26262c"/>',
+        # terminal traffic lights: red, amber, green — nothing else, no frame, no title
+        f'<circle cx="{PAD_X + 7}" cy="{DOTS_Y}" r="5.5" fill="{RED}"/>',
+        f'<circle cx="{PAD_X + 29}" cy="{DOTS_Y}" r="5.5" fill="{AMBER}"/>',
+        f'<circle cx="{PAD_X + 51}" cy="{DOTS_Y}" r="5.5" fill="{GREEN}"/>',
     ]
-    y = PAD_Y + FS
+    y = PAD_TOP + FS
     for segs in lines:
         if segs and segs[0][0]:
             tx = [f'<text x="{PAD_X}" y="{y:.1f}" font-family="DejaVu Sans Mono" font-size="{FS}">']
