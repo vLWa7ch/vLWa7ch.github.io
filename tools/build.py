@@ -4,7 +4,7 @@ import html as H
 import pathlib
 import sys
 
-sys.path.insert(0, "/tmp/site-build")
+sys.path.insert(0, __file__.rsplit("/", 1)[0])
 import content_en, content_fr, content_ar  # noqa: E402
 
 SITE = pathlib.Path.home() / "lwa7ch.github.io"
@@ -60,7 +60,7 @@ h1.big .red{color:var(--red)}
 .b.insane{color:var(--red);border-color:rgba(255,59,71,.38)}
 .b.ok{color:var(--green);border-color:rgba(61,220,132,.35)}
 .b.wip{color:var(--amber);border-color:rgba(255,180,84,.35)}
-.wmeta{font-family:var(--mono);font-size:12px;color:var(--faint);text-align:end;padding-top:6px}
+.wmeta{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:end;padding-top:6px}
 .foot{margin-top:70px;padding-top:24px;padding-bottom:44px;border-top:1px solid var(--border);font-family:var(--mono);font-size:12px;color:var(--faint);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .arthead{padding-top:50px;padding-bottom:4px;max-width:780px}
 .crumb{font-family:var(--mono);font-size:12px;color:var(--faint);margin-bottom:20px}
@@ -88,7 +88,10 @@ h2 .idx{font-family:var(--mono);font-size:13px;color:var(--red);font-weight:700;
 figure{margin:22px 0 28px}
 figure img{width:100%;height:auto;display:block;border-radius:9px;border:1px solid var(--border)}
 figcaption{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-top:10px}
-pre.cmd{position:relative;direction:ltr;text-align:left;background:#0d0d11;border:1px solid var(--border);border-radius:9px;padding:17px 56px 17px 18px;font-family:var(--mono);font-size:12.5px;line-height:1.7;overflow-x:auto;color:#d6d2cc;white-space:pre;margin:20px 0 24px}
+pre.cmd{position:relative;direction:ltr;text-align:left;background:#0d0d11;border:1px solid var(--border);border-radius:9px;padding:17px 56px 17px 18px;font-family:var(--mono);font-size:12.5px;line-height:1.7;overflow-x:auto;color:#d6d2cc;white-space:pre;margin:20px 0 24px;scrollbar-width:thin;scrollbar-color:#33333c transparent}
+pre.cmd::-webkit-scrollbar{height:8px}
+pre.cmd::-webkit-scrollbar-thumb{background:#33333c;border-radius:4px}
+pre.cmd::-webkit-scrollbar-track{background:transparent}
 .copy{position:absolute;top:9px;right:9px;font-family:var(--mono);font-size:10.5px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:4px 9px;cursor:pointer}
 .copy:hover{color:var(--red)}
 .flagbox{margin:28px 0;border:1px solid rgba(255,59,71,.42);background:var(--red-bg);border-radius:9px;padding:18px 20px}
@@ -106,12 +109,29 @@ td{padding:10px;border-bottom:1px solid var(--border);color:var(--muted);vertica
 td:first-child{color:var(--soft)}
 ul.def{padding-inline-start:22px;color:var(--muted);font-size:15px;margin:0 0 18px}
 ul.def li{margin:7px 0}
-.pdf{display:inline-block;font-family:var(--mono);font-size:13px;color:var(--red);border:1px solid rgba(255,59,71,.38);border-radius:7px;padding:10px 16px;margin:6px 0 10px}
-.pdf:hover{background:var(--red-bg)}
 .next{display:flex;justify-content:space-between;gap:18px;border-top:1px solid var(--border);margin-top:56px;padding-top:24px;font-family:var(--mono);font-size:13px;flex-wrap:wrap}
 .next a{color:var(--muted)}
 .next a:hover{color:var(--red)}
-@media (max-width:1020px){.layout{grid-template-columns:1fr}.toc{display:none}.wrow{grid-template-columns:44px minmax(0,1fr)}}
+.progress{position:fixed;top:0;left:0;height:2px;width:0;background:var(--red);z-index:50;transition:width .12s linear}
+[dir="rtl"] .progress{left:auto;right:0}
+.kicker{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;margin:0 0 20px}
+.kicker .k{color:var(--red)}
+.now{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:24px 0 0;font-size:14.5px;color:var(--soft)}
+.now .dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex:none;animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(61,220,132,.45)}70%{box-shadow:0 0 0 7px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
+.now .nl{font-family:var(--mono);font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.12em}
+.statsline{margin:12px 0 0;font-family:var(--mono);font-size:11.5px;color:var(--faint)}
+html.jfx .reveal.pre{opacity:0;transform:translateY(16px)}
+html.jfx .reveal.pre.in{opacity:1;transform:none;transition:opacity .55s ease-out,transform .55s ease-out}
+html.jfx .term .ln{opacity:0}
+html.jfx .term .ln.typed{opacity:1;animation:lnfade .3s ease-out}
+@keyframes lnfade{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
+html.jfx figure img{opacity:0;transition:opacity .5s ease}
+html.jfx figure img.ld{opacity:1}
+.toc a.cur{color:var(--red)}
+.toc a.cur .n{color:var(--red)}
+@media (prefers-reduced-motion:reduce){.now .dot{animation:none}.progress{transition:none}html.jfx .reveal.pre{opacity:1;transform:none;transition:none}html.jfx .term .ln{opacity:1;animation:none}html.jfx figure img{opacity:1;transition:none}}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}.toc{display:none}.wrow{grid-template-columns:44px minmax(0,1fr)}.wmeta{grid-column:2;text-align:start;padding-top:0}}
 @media (max-width:600px){body{font-size:15px}.term{font-size:12px}h2{font-size:20px}.wtitle{font-size:19px}.wmeta{display:none}pre.cmd{font-size:11.5px;padding:14px 48px 14px 14px}}
 """
 
@@ -124,6 +144,73 @@ document.querySelectorAll('pre.cmd').forEach(function(pre){
   });
   pre.appendChild(b);
 });
+document.documentElement.classList.add('jfx');
+(function(){ // reading progress
+  var p = document.getElementById('prog');
+  if (!p) return;
+  var upd = function(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var v = max > 0 ? (h.scrollTop || document.body.scrollTop) / max : 0;
+    p.style.width = (v * 100).toFixed(2) + '%';
+  };
+  addEventListener('scroll', upd, {passive: true});
+  addEventListener('resize', upd);
+  upd();
+})();
+(function(){ // scroll reveals
+  var els = document.querySelectorAll('.reveal');
+  if (!els.length) return;
+  var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (rm || !('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+    });
+  }, {rootMargin: '0px 0px -6% 0px', threshold: 0.04});
+  els.forEach(function(el){ el.classList.add('pre'); io.observe(el); });
+  setTimeout(function(){ els.forEach(function(el){ el.classList.remove('pre'); }); }, 5000); // safety net
+})();
+(function(){ // terminal typing, line by line
+  var t = document.getElementById('term');
+  if (!t) return;
+  var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var lines = t.querySelectorAll('.ln');
+  if (rm || !lines.length) return;
+  var i = 0;
+  var tick = function(){
+    if (i >= lines.length) return;
+    lines[i].classList.add('typed');
+    var isCmd = !!lines[i].querySelector('.p') && lines[i].querySelector('.p').textContent.trim() !== '';
+    i++;
+    setTimeout(tick, isCmd ? 420 : 130);
+  };
+  setTimeout(tick, 300);
+})();
+(function(){ // toc scrollspy
+  var toc = document.querySelector('.toc');
+  if (!toc || !('IntersectionObserver' in window)) return;
+  var links = {};
+  toc.querySelectorAll('a').forEach(function(a){ links[a.getAttribute('href').slice(1)] = a; });
+  var secs = document.querySelectorAll('article.art section[id]');
+  if (!secs.length) return;
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting && links[en.target.id]) {
+        toc.querySelectorAll('a.cur').forEach(function(x){ x.classList.remove('cur'); });
+        links[en.target.id].classList.add('cur');
+      }
+    });
+  }, {rootMargin: '-12% 0px -72% 0px'});
+  secs.forEach(function(s){ io.observe(s); });
+})();
+(function(){ // figure fade-in on load
+  document.querySelectorAll('figure img').forEach(function(im){
+    if (im.complete && im.naturalWidth > 0) { im.classList.add('ld'); return; }
+    im.addEventListener('load', function(){ im.classList.add('ld'); });
+    im.addEventListener('error', function(){ im.classList.add('ld'); });
+  });
+})();
 """
 
 FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
@@ -145,14 +232,19 @@ def lang_tabs(cur, base):
     return "".join(out)
 
 
-def base_urls(kind):
-    if kind == "home":
-        return {"en": "index.html", "fr": "index.fr.html", "ar": "index.ar.html"}
-    return {"en": "index.html", "fr": "fr.html", "ar": "ar.html"}
+def home_urls():
+    return {"en": "/", "fr": "/fr/", "ar": "/ar/"}
 
 
-def head(title, desc, lang, dirn, depth):
-    up = "../" * depth
+def art_urls(slug):
+    return {"en": f"/writeups/{slug}/", "fr": f"/writeups/{slug}/fr/", "ar": f"/writeups/{slug}/ar/"}
+
+
+def lang_of(lang):
+    return "" if lang == "en" else f"{lang}/"
+
+
+def head(title, desc, lang, dirn, depth=0):
     return f"""<!doctype html>
 <html lang="{lang}" dir="{dirn}">
 <head>
@@ -168,17 +260,17 @@ def head(title, desc, lang, dirn, depth):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{up}assets/style.css">
+<link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
 """
 
 
-def topbar(cur, base, home_link):
+def topbar(cur, base, home_link="/"):
     return f"""<header class="top wrap">
-  <a class="brand" href="{home_link}">lwa7ch<span class="caret">_</span></a>
+  <a class="brand" href="/">lwa7ch<span class="caret">_</span></a>
   <nav class="navr">
-    <a class="navlink" href="{home_link}">writeups</a>
+    <a class="navlink" href="/">writeups</a>
     <a class="navlink" href="https://github.com/vLWa7ch" target="_blank" rel="noopener">github</a>
     {lang_tabs(cur, base)}
   </nav>
@@ -203,15 +295,14 @@ def badge_status(s):
 def build_home(lang):
     m = C[lang].HOME
     langc, dirn = LANGMETA[lang]
-    base = base_urls("home")
-    home = "index.html" if lang == "en" else f"index.{lang}.html"
+    base = home_urls()
+    home = "/"
     cards = []
     for i, w in enumerate(ORDER, 1):
         wm = getattr(C[lang], "SEC" if w is W1 else "HAN")
-        art_dir = f"writeups/{wm['slug']}/"
-        link = art_dir + ("index.html" if lang == "en" else f"{lang}.html")
+        link = f"/writeups/{wm['slug']}/" + lang_of(lang)
         cards.append(f"""
-<article class="wrow wrap">
+<article class="wrow wrap reveal">
   <div class="wnum">0{i}</div>
   <div>
     <a class="wtitle" href="{link}">{e(wm["title"])}</a>
@@ -226,8 +317,11 @@ def build_home(lang):
         for i, l in enumerate(m["term"]))
     body = f"""
 <div class="hero wrap">
+  <p class="kicker"><span class="k">❯</span> {e(m["kicker"])}</p>
   <h1 class="big">{e(m["tagline"])}<span class="red">_</span></h1>
-  <div class="term">{term_lines}</div>
+  <div class="term" id="term">{term_lines}</div>
+  <p class="now"><span class="dot"></span><span class="nl">{e(m["now_label"])}:</span> {e(m["now_text"])}</p>
+  <p class="statsline">{e(m["stats"])}</p>
   <p class="spoiler">{e(m["spoiler"])}</p>
 </div>
 <div class="wrap">
@@ -235,35 +329,36 @@ def build_home(lang):
   {''.join(cards)}
 </div>
 <footer class="foot wrap">
-  <span>© 2026 lwa7ch — {e(m["foot_note"])}</span>
-  <span>{e(m["spoiler"])}</span>
+  <span>© 2026 Hamza El Mourabit — lwa7ch</span>
+  <a href="https://github.com/vLWa7ch" target="_blank" rel="noopener">github.com/vLWa7ch</a>
 </footer>
 <script>{JS}</script>
 </body>
 </html>
 """
-    out = head(f"lwa7ch — {m['tagline']}", m["spoiler"], langc, dirn, 0)
+    out = head(f"lwa7ch — {m['tagline']}", m["spoiler"], langc, dirn)
     out += topbar(lang, base, home)
     out += body
-    (SITE / f"index{'' if lang == 'en' else '.' + lang}.html").write_text(out, encoding="utf-8")
-    return f"index{'' if lang == 'en' else '.' + lang}.html"
+    dest = SITE / "index.html" if lang == "en" else SITE / lang / "index.html"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(out, encoding="utf-8")
+    return str(dest.relative_to(SITE))
 
 
 def build_article(w, lang):
     m = getattr(C[lang], "SEC" if w is W1 else "HAN")
     langc, dirn = LANGMETA[lang]
-    base = base_urls("art")
-    home = ("../../" if True else "") + ("index.html" if lang == "en" else f"index.{lang}.html")
-    art_file = "index.html" if lang == "en" else f"{lang}.html"
+    base = art_urls(w["slug"])
+    home = "/"
     other = W2 if w is W1 else W1
     om = getattr(C[lang], "HAN" if w is W1 else "SEC")
-    other_link = f"../{om['slug']}/" + ("index.html" if lang == "en" else f"{lang}.html")
+    other_link = f"/writeups/{om['slug']}/" + lang_of(lang)
 
     toc, secs = [], []
     for i, s in enumerate(m["sections"], 1):
         n = f"{i:02d}"
         toc.append(f'<a href="#{s["id"]}"><span class="n">{n}</span>{e(s["title"])}</a>')
-        parts = [f'<section id="{s["id"]}">', f'<h2><span class="idx">{n}</span>{e(s["title"])}</h2>']
+        parts = [f'<section id="{s["id"]}" class="reveal">', f'<h2><span class="idx">{n}</span>{e(s["title"])}</h2>']
         for p in s.get("p", []):
             parts.append(f"<p>{e(p)}</p>")
         if s.get("cmd"):
@@ -273,7 +368,7 @@ def build_article(w, lang):
             if isinstance(caps, str):
                 caps = [caps] * len(s["img"])
             for img, cap in zip(s["img"], caps):
-                parts.append(f'<figure><img src="../../assets/shots/{w["shots"]}/{img}" alt="{e(cap)}" loading="lazy">'
+                parts.append(f'<figure><img src="/assets/shots/{w["shots"]}/{img}" alt="{e(cap)}" loading="lazy">'
                              f"<figcaption>{e(cap)}</figcaption></figure>")
         if s.get("flag"):
             parts.append(f'<div class="flagbox"><div class="lab">FLAG</div><div class="val">{e(s["flag"])}</div></div>')
@@ -286,9 +381,6 @@ def build_article(w, lang):
                          f"<tbody>{rows}</tbody></table>")
         if s.get("list"):
             parts.append('<ul class="def">' + "".join(f"<li>{e(i)}</li>" for i in s["list"]) + "</ul>")
-        if s.get("pdf"):
-            lbl = C[lang].HOME["pdf_label"]
-            parts.append(f'<a class="pdf" href="../../assets/cours_ad_lab.pdf" target="_blank" rel="noopener">⬇ {e(lbl)}</a>')
         if s.get("status_note"):
             parts.append(f'<div class="status">{e(s["status_note"])}</div>')
         parts.append("</section>")
@@ -308,7 +400,7 @@ def build_article(w, lang):
 <div class="wrap">
   <div class="layout">
     <article class="art">
-      {''.join(f"{e(p)}" and f"<p>{e(p)}</p>" for p in m["intro"])}
+      {''.join(f'<p class="reveal">{e(p)}</p>' for p in m["intro"])}
       {''.join(secs)}
       <nav class="next">
         <a href="{other_link}">← {e(om["title"])}</a>
@@ -322,20 +414,22 @@ def build_article(w, lang):
   </div>
 </div>
 <footer class="foot wrap">
-  <span>© 2026 lwa7ch — {e(C[lang].HOME["foot_note"])}</span>
-  <span>{e(C[lang].HOME["spoiler"])}</span>
+  <span>© 2026 Hamza El Mourabit — lwa7ch</span>
+  <a href="https://github.com/vLWa7ch" target="_blank" rel="noopener">github.com/vLWa7ch</a>
 </footer>
 <script>{JS}</script>
 </body>
 </html>
 """
-    out = head(f"{m['title']} — lwa7ch", m["subtitle"], langc, dirn, 2)
+    out = head(f"{m['title']} — lwa7ch", m["subtitle"], langc, dirn)
     out += topbar(lang, base, home)
+    out += '<div class="progress" id="prog" aria-hidden="true"></div>'
     out += body
     d = SITE / "writeups" / w["slug"]
-    d.mkdir(parents=True, exist_ok=True)
-    (d / art_file).write_text(out, encoding="utf-8")
-    return f"writeups/{w['slug']}/{art_file}"
+    sub = d if lang == "en" else d / lang
+    sub.mkdir(parents=True, exist_ok=True)
+    (sub / "index.html").write_text(out, encoding="utf-8")
+    return str((sub / "index.html").relative_to(SITE))
 
 
 # each page inlines its own footer
@@ -351,37 +445,65 @@ for w in (W1, W2):
     for lang in ("en", "fr", "ar"):
         manifest.append(build_article(w, lang))
 
+# redirect stubs for the old extension-style URLs (pre-restructure)
+REDIR = ('<!doctype html>\n<html lang="en">\n<head><meta charset="utf-8"><title>lwa7ch</title>\n'
+         '<link rel="canonical" href="{dst}">\n<meta http-equiv="refresh" content="0; url={dst}">\n'
+         '</head><body></body></html>\n')
+STUBS = [
+    ("index.fr.html", "/fr/"), ("index.ar.html", "/ar/"),
+    ("writeups/secdojo-windows-lab/fr.html", "/writeups/secdojo-windows-lab/fr/"),
+    ("writeups/secdojo-windows-lab/ar.html", "/writeups/secdojo-windows-lab/ar/"),
+    ("writeups/htb-handler/fr.html", "/writeups/htb-handler/fr/"),
+    ("writeups/htb-handler/ar.html", "/writeups/htb-handler/ar/"),
+]
+for old, dst in STUBS:
+    (SITE / old).write_text(REDIR.format(dst=dst), encoding="utf-8")
+    manifest.append(old)
+
 README = """# lwa7ch.github.io
 
-Personal writeups site for legal CTF lab hunts (Active Directory, Windows, web).
-Published at **https://lwa7ch.github.io** as a GitHub Pages user site.
+Personal writeups of legal CTF lab hunts — Active Directory, Windows, web.
+Live at **https://vlwa7ch.github.io**.
+
+By **Hamza El Mourabit** — offensive security engineering student, hunting as *lwa7ch*.
 
 ## Structure
 
-- `index.html` (+ `index.fr.html`, `index.ar.html`) — home, one per language.
-- `writeups/<slug>/index.html` — English writeup; `fr.html` and `ar.html` are the
-  French and Arabic versions (Arabic is RTL). The language tabs in the top bar
-  switch between them.
-- `assets/shots/` — terminal captures generated with
-  [pyclishot](https://github.com/mpgn/pyclishot) from the real command outputs
-  saved during the hunts.
-- `assets/cours_ad_lab.pdf` — 17-page instructor course (French) built from the
-  SecDojo windows lab hunt.
-- `assets/style.css` — the whole design. No framework, no build step.
+- `/` — English home. `/fr/` and `/ar/` are the French and Arabic homes
+  (Arabic is RTL). The language tabs in the top bar switch between them.
+- `/writeups/<slug>/` — English writeup; `/writeups/<slug>/fr/` and
+  `/writeups/<slug>/ar/` are the translations. Clean URLs, no extensions.
+- `assets/shots/` — 32 terminal captures generated with
+  [pyclishot](https://github.com/mpgn/pyclishot) from the real command
+  outputs saved during the hunts, recolored to the dark-red theme.
+- `assets/style.css` — the whole design, motion included: typed terminal
+  intro, scroll reveals, reading progress bar, TOC scrollspy, image
+  fade-ins. No framework, no build step, a few lines of vanilla JS.
+
+## Writeups
+
+- **SecDojo Windows lab** (Medium, 2/2 flags) — a workgroup of two 2012 R2
+  boxes where every classic Windows attack is dead by design: SCF bait →
+  NetNTLMv2 → WinRM, then an IIS 8.3 oracle into a blind file read.
+- **HTB Handler** (Insane) — a hardened domain with zero graph edges, where
+  the intended chain runs through credential roaming: w.zhang's DPAPI-sealed
+  client certificate, the certificate-gated webmail, and the
+  HTBA-SmartcardLogon template. Flags shown REDACTED on purpose.
 
 ## Adding a writeup
 
-1. Create `writeups/<slug>/` with `index.html` (EN), `fr.html`, `ar.html`.
-2. Add a row to the three home pages.
-3. Drop terminal captures in `assets/shots/<slug>/` (pyclishot:
-   `pyclishot -o shot.png "command" @saved-output.txt`).
-4. Commit to `main`; GitHub Pages redeploys automatically.
+1. Edit `tools/content_{en,fr,ar}.py`, then run `python3 tools/build.py`
+   (outputs the static pages into this repo).
+2. Drop terminal captures in `assets/shots/<slug>/`:
+   `pyclishot -o shot.png "command" @saved-output.txt`, then run
+   `tools/recolor.py` for the dark-red backdrop.
+3. Commit to `main` — GitHub Pages redeploys automatically.
 
-## License
+## Notes
 
-Writeups (c) LWa7ch. All targets were legal, ephemeral CTF lab platforms.
-Flags and lab credentials are published intentionally, as is standard for
-writeups; every lab instance rotates.
+All targets were legal, ephemeral CTF lab platforms. Flags and lab
+credentials are published intentionally, as is standard for writeups,
+except where deliberately redacted. Site built by hand.
 """
 (SITE / "README.md").write_text(README, encoding="utf-8")
 manifest.append("README.md")

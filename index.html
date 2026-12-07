@@ -13,48 +13,51 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
 <header class="top wrap">
-  <a class="brand" href="index.html">lwa7ch<span class="caret">_</span></a>
+  <a class="brand" href="/">lwa7ch<span class="caret">_</span></a>
   <nav class="navr">
-    <a class="navlink" href="index.html">writeups</a>
+    <a class="navlink" href="/">writeups</a>
     <a class="navlink" href="https://github.com/vLWa7ch" target="_blank" rel="noopener">github</a>
-    <nav class="langs" aria-label="language"><a class="on" href="index.html" hreflang="en">EN</a><a href="index.fr.html" hreflang="fr">FR</a><a href="index.ar.html" hreflang="ar">AR</a></nav>
+    <nav class="langs" aria-label="language"><a class="on" href="/" hreflang="en">EN</a><a href="/fr/" hreflang="fr">FR</a><a href="/ar/" hreflang="ar">AR</a></nav>
   </nav>
 </header>
 
 <div class="hero wrap">
+  <p class="kicker"><span class="k">❯</span> Hamza El Mourabit — offensive security engineering student</p>
   <h1 class="big">AD lab writeups<span class="red">_</span></h1>
-  <div class="term"><div class="ln"><span class="p">❯</span><span class="c">lwa7ch@kali:~$ whoami</span></div><div class="ln"><span class="p"> </span><span class="c">offensive security researcher. I hunt AD labs and publish</span></div><div class="ln"><span class="p"> </span><span class="c">everything: real command outputs, timings, dead ends, and</span></div><div class="ln"><span class="p"> </span><span class="c">the exact bytes that made each chain work.</span></div><div class="ln"><span class="p">❯</span><span class="c">lwa7ch@kali:~$ ls writeups/</span></div></div>
+  <div class="term" id="term"><div class="ln"><span class="p">❯</span><span class="c">lwa7ch@kali:~$ whoami</span></div><div class="ln"><span class="p"> </span><span class="c">offensive security researcher. I hunt AD labs and publish</span></div><div class="ln"><span class="p"> </span><span class="c">everything: real command outputs, timings, dead ends, and</span></div><div class="ln"><span class="p"> </span><span class="c">the exact bytes that made each chain work.</span></div><div class="ln"><span class="p">❯</span><span class="c">lwa7ch@kali:~$ ls writeups/</span></div></div>
+  <p class="now"><span class="dot"></span><span class="nl">currently hunting:</span> HTB Handler (insane) — roaming-cert chain, flags pending</p>
+  <p class="statsline">2 labs · 32 terminal captures · EN / FR / AR</p>
   <p class="spoiler">Heads up: these writeups contain full solutions, flags and lab credentials. All targets are legal CTF lab platforms.</p>
 </div>
 <div class="wrap">
   <p class="listhead">writeups</p>
   
-<article class="wrow wrap">
+<article class="wrow wrap reveal">
   <div class="wnum">01</div>
   <div>
-    <a class="wtitle" href="writeups/secdojo-windows-lab/index.html">Two boxes, no domain: from an SCF bait to a blind LFI</a>
+    <a class="wtitle" href="/writeups/secdojo-windows-lab/">Two boxes, no domain: from an SCF bait to a blind LFI</a>
     <p class="wdesc">A workgroup of two standalone 2012 R2 boxes where every classic Windows attack is dead by design. Guest-writable share, SCF bait, a three-second crack, then an 8.3 oracle into a blind file read.</p>
     <div><span class="b">SecDojo</span><span class="b med">Medium</span><span class="b ok">2/2 flags</span><span class="b">~2 h</span><span class="b">14 min</span></div>
   </div>
   <div class="wmeta">2026-12-02</div>
 </article>
-<article class="wrow wrap">
+<article class="wrow wrap reveal">
   <div class="wnum">02</div>
   <div>
-    <a class="wtitle" href="writeups/htb-handler/index.html">Handler: an insane AD lab that switches off the whole playbook</a>
-    <p class="wdesc">Insane-tier hardened domain: NTLM off, zero graph edges, and a CA certificate sleeping inside LDAP behind DPAPI. Two days in, deep internal access, flags pending, hunt documented as it stands.</p>
+    <a class="wtitle" href="/writeups/htb-handler/">Handler: an insane AD lab that switches off the whole playbook</a>
+    <p class="wdesc">Insane-tier hardened domain: NTLM off, zero graph edges, and a client certificate sleeping inside LDAP behind DPAPI. Hunt documented as it stands — with the full intended chain reconstructed end to end.</p>
     <div><span class="b">HackTheBox</span><span class="b insane">Insane</span><span class="b wip">in progress</span><span class="b">2 days</span><span class="b">18 min</span></div>
   </div>
   <div class="wmeta">2026-11-22</div>
 </article>
 </div>
 <footer class="foot wrap">
-  <span>© 2026 lwa7ch — Terminal captures rendered with pyclishot. Site hand-built, no framework.</span>
-  <span>Heads up: these writeups contain full solutions, flags and lab credentials. All targets are legal CTF lab platforms.</span>
+  <span>© 2026 Hamza El Mourabit — lwa7ch</span>
+  <a href="https://github.com/vLWa7ch" target="_blank" rel="noopener">github.com/vLWa7ch</a>
 </footer>
 <script>
 document.querySelectorAll('pre.cmd').forEach(function(pre){
@@ -65,6 +68,73 @@ document.querySelectorAll('pre.cmd').forEach(function(pre){
   });
   pre.appendChild(b);
 });
+document.documentElement.classList.add('jfx');
+(function(){ // reading progress
+  var p = document.getElementById('prog');
+  if (!p) return;
+  var upd = function(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var v = max > 0 ? (h.scrollTop || document.body.scrollTop) / max : 0;
+    p.style.width = (v * 100).toFixed(2) + '%';
+  };
+  addEventListener('scroll', upd, {passive: true});
+  addEventListener('resize', upd);
+  upd();
+})();
+(function(){ // scroll reveals
+  var els = document.querySelectorAll('.reveal');
+  if (!els.length) return;
+  var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (rm || !('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+    });
+  }, {rootMargin: '0px 0px -6% 0px', threshold: 0.04});
+  els.forEach(function(el){ el.classList.add('pre'); io.observe(el); });
+  setTimeout(function(){ els.forEach(function(el){ el.classList.remove('pre'); }); }, 5000); // safety net
+})();
+(function(){ // terminal typing, line by line
+  var t = document.getElementById('term');
+  if (!t) return;
+  var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var lines = t.querySelectorAll('.ln');
+  if (rm || !lines.length) return;
+  var i = 0;
+  var tick = function(){
+    if (i >= lines.length) return;
+    lines[i].classList.add('typed');
+    var isCmd = !!lines[i].querySelector('.p') && lines[i].querySelector('.p').textContent.trim() !== '';
+    i++;
+    setTimeout(tick, isCmd ? 420 : 130);
+  };
+  setTimeout(tick, 300);
+})();
+(function(){ // toc scrollspy
+  var toc = document.querySelector('.toc');
+  if (!toc || !('IntersectionObserver' in window)) return;
+  var links = {};
+  toc.querySelectorAll('a').forEach(function(a){ links[a.getAttribute('href').slice(1)] = a; });
+  var secs = document.querySelectorAll('article.art section[id]');
+  if (!secs.length) return;
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting && links[en.target.id]) {
+        toc.querySelectorAll('a.cur').forEach(function(x){ x.classList.remove('cur'); });
+        links[en.target.id].classList.add('cur');
+      }
+    });
+  }, {rootMargin: '-12% 0px -72% 0px'});
+  secs.forEach(function(s){ io.observe(s); });
+})();
+(function(){ // figure fade-in on load
+  document.querySelectorAll('figure img').forEach(function(im){
+    if (im.complete && im.naturalWidth > 0) { im.classList.add('ld'); return; }
+    im.addEventListener('load', function(){ im.classList.add('ld'); });
+    im.addEventListener('error', function(){ im.classList.add('ld'); });
+  });
+})();
 </script>
 </body>
 </html>

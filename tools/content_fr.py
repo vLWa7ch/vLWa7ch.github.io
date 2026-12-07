@@ -169,13 +169,6 @@ john --wordlist=/usr/share/wordlists/rockyou.txt --format=netntlmv2 h.txt""",
                 "Retirer du parc le 2012 R2 et SMBv1.",
             ],
         },
-        {
-            "id": "resources", "title": "Ressources",
-            "p": [
-                "J'ai aussi tiré de ce hunt un cours instructeur de 17 pages : chaque concept de la SAM aux noms 8.3, chaque outil avec sa syntaxe et les pièges exacts qui ont mordu, le déroulé complet commande par commande, les impasses et la vue défensive. Le PDF est lié ici.",
-            ],
-            "pdf": True,
-        },
     ],
 }
 
@@ -286,6 +279,28 @@ nxc smb dc01.htb-airways.htb -k --use-kcache""",
                     "text": "Écrire les impasses avec leur raison. « Le crack est lent » n'est pas une raison. « 760 cand/s en mode 15300, rockyou à ~5 h par hash, aucune raison de croire qu'un compte de service thématique utilise un mot de passe de dictionnaire » est une raison sur laquelle on peut agir."},
         },
         {
+            "id": "unlock", "title": "Le mot de passe qui déverrouille tout",
+            "p": [
+                "L'impasse ci-dessus était honnête pour le hunt, mais elle n'a pas survécu à la semaine : le mot de passe de w.zhang était HelloKitty. Je ne l'ai pas cassé — aucun run de wordlist à 760 candidats par seconde n'atteindrait une telle chaîne à temps — il est venu de l'opérateur, et la bonne réponse à une impasse, c'est de la garder documentée pour qu'au moment où le fait manquant arrive, on sache exactement ce qu'elle ouvre.",
+                "Une ligne de pypykatz prend le SID, le mot de passe et le fichier masterkey reconstruit, dérive les prekeys SHA, et déballe le masterkey en une demi-seconde. La clé de 64 octets qu'il imprime est le domaine DPAPI de tout ce que w.zhang a jamais scellé.",
+            ],
+            "cmd": "python3 -c '\nfrom pypykatz.dpapi.dpapi import DPAPI\nd = DPAPI()\nd.get_prekeys_from_password(\n    \"S-1-5-21-2807179013-311950797-2107105437-5626\",\n    password=\"HelloKitty\")\nmks, _ = d.decrypt_masterkey_file(\"mk_wzhang.bin\")\nprint(\"decrypted:\", mks)'",
+            "img": ["14-dpapi-unlock.png"],
+            "cap": "masterkey_decrypted= True — le GUID correspond à celui scellé dans LDAP, octet pour octet.",
+        },
+        {
+            "id": "blobs", "title": "Ce qui dormait dans LDAP",
+            "p": [
+                "Avec la clé masterkey, les trois blobs msPKIAccountCredentials s'ouvrent, et ils sont exactement ce que tout le lab gardait. La première valeur contient un blob DPAPI étiqueté CryptoAPI Private Key, 1348 octets de clair qui commencent par la magie RSA2 — un blob de clé privée RSA-2048 brut, le format classique du conteneur CryptoAPI — suivi d'un blob Export Flag séparé. La deuxième contient Private Key Properties et le matériel de clé du conteneur CNG. La troisième est le conteneur CNG proprement dit.",
+                "Le script de harness qui automatise tout ça est une vingtaine de lignes de dpapick3 : parser le fichier masterkey, déchiffrer avec le SID et le mot de passe, scanner chaque source roaming pour le GUID provider DPAPI, déchiffrer chaque blob, et signaler tout ce qui contient du matériel de clé RSA. Le certificat lui-même, CN=webmail-access avec l'EKU Client Authentication, s'apparie avec cette clé : ensemble ils forment un PFX, et un PFX est un certificat client qu'on peut présenter.",
+            ],
+            "cmd": "python3 decrypt_roaming.py 'HelloKitty'",
+            "img": ["15-roaming-blobs.png"],
+            "cap": "Les blobs, ouverts. Tout ce qui est scellé sous le GUID 3a9ec83a appartient à la clé webmail-access.",
+            "box": {"type": "note", "title": "Pourquoi ce design est tout le lab",
+                    "text": "Pas de mot de passe à sprayer, pas de hash à relayer, pas de ticket à forger sur cette box : l'identité est la paire de clés elle-même. DPAPI scellé par le mot de passe de l'utilisateur est la seule route par laquelle cette clé quitte la machine. La chaîne, c'est l'annuaire qui vous dit, discrètement, qui tient la clé de la porte — si vous payez le péage DPAPI."},
+        },
+        {
             "id": "smtp", "title": "La porte mail",
             "p": [
                 "DC01:587 fait tourner hMailServer avec SMTP AUTH intégré à l'AD, et le credential de l'auditeur s'authentifie proprement. Seul le 587 est exposé, les ports mail classiques sont filtrés, et le front webmail est derrière le mur 403, donc c'est le seul service où je suis un utilisateur pleinement authentifié avec une vraie session. Le mail est aussi l'endroit où un certificat nommé webmail-access veut être utilisé.",
@@ -323,21 +338,22 @@ nxc smb dc01.htb-airways.htb -k --use-kcache""",
                 ["ADCS ESC1-ESC17", "aucun chemin applicable", "droits de templates w.zhang.adm / DA only"],
                 ["cpasswords SYSVOL et scripts", "aucun", "audités, propres"],
                 ["Fuzz web, SSO Kerberos, mTLS certificat Jake", "mur 403", "autorisation au niveau site"],
-                ["Casser le AES256 de svc_sql ou le DPAPImk", "mort", "déclaré : voir la section DPAPI"],
+                ["Casser le AES256 de svc_sql ou le DPAPImk", "mort", "résolu après coup : mot de passe fourni par l'opérateur"],
             ],
         },
         {
-            "id": "chain", "title": "La chaîne, aussi loin que je peux la lire",
+            "id": "chain", "title": "La chaîne, reconstruite de bout en bout",
             "p": [
-                "Le chemin voulu est lisible même inachevé : le certificat roaming de w.zhang est la clé de la porte webmail (certauth.sts suggère fortement une authentification client par certificat derrière le 403), webmail en w.zhang donne quelque chose qui devient w.zhang.adm, seul compte autorisé à enroll le template smartcard, et le smartcard logon referme la boucle vers domain admin. Les alternatives plantées dans l'annuaire sont b.miller, Ground Systems Admin et DnsAdmins, un chemin DC SYSTEM par DLL de plugin DNS, et svc_wic, gratifié de SeRelabelPrivilege par une GPO.",
-                "L'étape que je n'ai pas ouverte, c'est la clé privée. La piste vivante est l'endpoint OpenVPN côté DC sur 8443 : ma théorie de travail, c'est que le front webmail fait confiance aux clients venant du segment côté DC, et que le deuxième VPN est la façon d'en devenir un. C'est exactement là que la prochaine session reprend.",
+                "Avec la clé privée sortie de DPAPI, le chemin voulu n'est plus une hypothèse, c'est une file d'étapes : apparier CN=webmail-access avec sa clé récupérée dans un PFX, le présenter au front derrière certificat (certauth.sts est la plaque de ce mur 403, et le mur n'a jamais varié parce qu'il n'a jamais vérifié de mots de passe), et entrer en w.zhang. La boîte mail est l'endroit où w.zhang devient w.zhang.adm — seul compte avec les droits d'enrollment sur HTBA-SmartcardLogon, le template qui frappe une smartcard pour le logon de domaine. Le smartcard logon referme la boucle vers domain admin. Les alternatives plantées dans l'annuaire, b.miller avec DnsAdmins pour un chemin DC SYSTEM, et svc_wic avec SeRelabelPrivilege par GPO, sont les leurres sur lesquels on est censé perdre un après-midi.",
+                "Le hunt est tombé à court de lab avant de tomber à court de chemin : la rotation d'instance a tué le tunnel avec le PFX à moitié assemblé. Les deux flags ci-dessous restent redacted volontairement — la chaîne qui y mène est documentée, les mériter est laissé en exercice sur une instance fraîche.",
             ],
-            "status_note": "État : accès interne confirmé, flags en attente. Le prochain run démarre au pivot OpenVPN côté DC (ovpn-dc, TCP only, --float).",
+            "flag": "user.txt / root.txt — REDACTED",
         },
     ],
 }
 
 HOME = {
+    "kicker": "Hamza El Mourabit — étudiant en ingénierie de la sécurité offensive",
     "tagline": "writeups de labs AD",
     "term": [
         "lwa7ch@kali:~$ whoami",
@@ -346,9 +362,11 @@ HOME = {
         "impasses, et les octets exacts de chaque chaîne.",
         "lwa7ch@kali:~$ ls writeups/",
     ],
+    "now_label": "en chasse actuellement",
+    "now_text": "HTB Handler (insane) — chaîne certificat-roaming, flags en attente",
+    "stats": "2 labs · 32 captures de terminal · EN / FR / AR",
     "spoiler": "Avertissement : ces writeups contiennent les solutions complètes, les flags et des credentials de lab. Toutes les cibles sont des plateformes de lab CTF légales.",
     "foot_note": "Captures de terminal rendues avec pyclishot. Site construit à la main, sans framework.",
-    "pdf_label": "cours instructeur de 17 pages (PDF, en français)",
     "w1_desc": "Un workgroup de deux 2012 R2 standalone où chaque attaque Windows classique est morte par design. Partage inscriptible via Guest, bait SCF, un crack en trois secondes, puis un oracle 8.3 vers une lecture de fichier à l'aveugle.",
-    "w2_desc": "Domaine durci de tier insane : NTLM off, zéro edge de graphe, et un certificat de CA qui dort dans LDAP derrière DPAPI. Deux jours dedans, accès interne profond, flags en attente, hunt documenté tel qu'il se tient.",
+    "w2_desc": "Domaine durci de tier insane : NTLM off, zéro edge de graphe, et un certificat client qui dort dans LDAP derrière DPAPI. Hunt documenté tel qu'il se tient — avec la chaîne voulue reconstruite de bout en bout.",
 }
