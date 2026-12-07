@@ -153,7 +153,7 @@ print(&quot;decrypted:&quot;, mks)&#x27;</pre>
 <h2><span class="idx">17</span>La chaîne, reconstruite de bout en bout</h2>
 <p>Avec la clé privée sortie de DPAPI, le chemin voulu n&#x27;est plus une hypothèse, c&#x27;est une file d&#x27;étapes : apparier CN=webmail-access avec sa clé récupérée dans un PFX, le présenter au front derrière certificat (certauth.sts est la plaque de ce mur 403, et le mur n&#x27;a jamais varié parce qu&#x27;il n&#x27;a jamais vérifié de mots de passe), et entrer en w.zhang. La boîte mail est l&#x27;endroit où w.zhang devient w.zhang.adm — seul compte avec les droits d&#x27;enrollment sur HTBA-SmartcardLogon, le template qui frappe une smartcard pour le logon de domaine. Le smartcard logon referme la boucle vers domain admin. Les alternatives plantées dans l&#x27;annuaire, b.miller avec DnsAdmins pour un chemin DC SYSTEM, et svc_wic avec SeRelabelPrivilege par GPO, sont les leurres sur lesquels on est censé perdre un après-midi.</p>
 <p>Le hunt est tombé à court de lab avant de tomber à court de chemin : la rotation d&#x27;instance a tué le tunnel avec le PFX à moitié assemblé. Les deux flags ci-dessous restent redacted volontairement — la chaîne qui y mène est documentée, les mériter est laissé en exercice sur une instance fraîche.</p>
-<div class="flagbox"><div class="lab">FLAG</div><div class="val">user.txt / root.txt — REDACTED</div></div>
+<div class="flagbox"><div class="lab">FLAG</div><div class="val">REDACTED</div></div>
 </section>
       <nav class="next">
         <a href="/writeups/secdojo-windows-lab/fr/">← Deux machines, pas de domaine : du bait SCF au LFI à l&#x27;aveugle</a>

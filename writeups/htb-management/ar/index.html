@@ -74,14 +74,14 @@
 <p>شكل الكتلة — ‏nonce بـ 24 بايتاً في المقدمة ومفتاح بـ 32 — يطابق secretbox في libsodium كما يطابق XChaCha20-Poly1305، والخيار الأول يفشل في تحقق MAC دون أي تشخيص. شيفرة GLPIKey نفسها تحسمها: ‏XChaCha20-Poly1305-IETF، والـ nonce يُمرَّر مرة ثانية كبيانات مصادَقة إضافية.</p>
 <p>بغضّ النظر عن تفصيلة الـ AAD هذه تفشل كل محاولة بالطريقة نفسها مهما كان المفتاح. معها، فك التشفير استدعاء libnacl واحد على آلة المهاجم: ‏WpczC40GhTbk — كلمة مرور svc-glpi في LDAP، وهي أيضاً، كما يتضح، كلمة مرور owen في SSH.</p>
 <figure><img src="/assets/shots/mgmt/06-decrypt.png" alt="‏sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($string, $nonce, $nonce, $key) — وسيط الـ AAD هو الـ nonce نفسه. اللغز كله هناك." loading="lazy"><figcaption>‏sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($string, $nonce, $nonce, $key) — وسيط الـ AAD هو الـ nonce نفسه. اللغز كله هناك.</figcaption></figure>
-<div class="flagbox"><div class="lab">FLAG</div><div class="val">a3a6e4e6afd1df7ac6b51f37f341e02a</div></div>
+<div class="flagbox"><div class="lab">FLAG</div><div class="val">REDACTED</div></div>
 <div class="box note"><div class="bt">اقرأ الشيفرة لا النص المشفّر</div><p>تخمين بنيات AEAD من الأطوال يهدر المحاولات. تنشر GLPI ملف GLPIKey.php؛ البدائي وطول الـ nonce والـ AAD الغريب مكتوبة هناك بوضوح.</p></div>
 </section><section id="privesc" class="reveal">
 <h2><span class="idx">07</span>محارف sudo على rdiff-backup</h2>
 <p>يمرّ ssh باسم owen بكلمة المرور المستعادة؛ ويعرض sudo -l قاعدة واحدة صُمّمت لتبدو آمنة: ‏rdiff-backup بوضع --server مقيَّداً بـ /opt/backup وقراءة فقط. الـ * اللاحق هو الثغرة مرتين.</p>
 <p>أولاً، محارف sudoers يغطي بقية سطر الأوامر كله لا وسيطاً واحداً. ثانياً، محلّل rdiff-backup يحلّ الراية المكررة بـ«الأخير يفوز»، فإضافة ‏--restrict-path / و--restrict-mode read-write تستبدل القفص بينما ما يزال السطر مطابقاً للقاعدة. يحتاج الخادم المُرقَّع بـ sudo إلى عميل: ‏--remote-schema ينفّذ الأمر المحلي (غير المقيَّد) الذي تختاره كطرف بعيد، و%s يستقبل أي حقل مضيف في الموقع. انسخ root:: — أي / — إلى /tmp، وتهبط root.txt بجوار مفتاح SSH الخاص بـ root، بملكية owen.</p>
 <figure><img src="/assets/shots/mgmt/08-root.png" alt="العميل هو owen بلا صلاحيات؛ والطرف الآخر من الأنبوب هو الخادم المُرقَّع بـ sudo بلا قيود الآن. تنعكس /root في /tmp/rb." loading="lazy"><figcaption>العميل هو owen بلا صلاحيات؛ والطرف الآخر من الأنبوب هو الخادم المُرقَّع بـ sudo بلا قيود الآن. تنعكس /root في /tmp/rb.</figcaption></figure>
-<div class="flagbox"><div class="lab">FLAG</div><div class="val">9135e779550755b75ef5d26188f1f532</div></div>
+<div class="flagbox"><div class="lab">FLAG</div><div class="val">REDACTED</div></div>
 <div class="box warn"><div class="bt">رايات تقييد تكتب فوق نفسها</div><p>‏--restrict-path مخزن عادي في argparse الخاص بـ rdiff-backup وليس append. أي قاعدة sudoers تثبّته يجب أن تمنع الوسائط اللاحقة كلياً — الـ * اللاحق يعيد القيد إلى المستخدم.</p></div>
 </section><section id="wrap" class="reveal">
 <h2><span class="idx">08</span>إغلاق الحلقة</h2>

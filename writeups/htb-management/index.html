@@ -74,14 +74,14 @@
 <p>The blob&#x27;s shape — 24-byte nonce prepended, 32-byte key — fits both libsodium&#x27;s secretbox and XChaCha20-Poly1305, and the first guess fails MAC verification with no diagnostic. GLPI&#x27;s own GLPIKey source settles it: XChaCha20-Poly1305-IETF, and the nonce is passed a second time as the additional authenticated data.</p>
 <p>Miss that AAD detail and every attempt fails identically, whatever the key. With it, the decrypt is one libnacl call on the attacker machine: WpczC40GhTbk — the svc-glpi LDAP password, and, as it turns out, owen&#x27;s SSH password too.</p>
 <figure><img src="/assets/shots/mgmt/06-decrypt.png" alt="sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($string, $nonce, $nonce, $key) — the AAD argument is the nonce itself. That is the entire puzzle." loading="lazy"><figcaption>sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($string, $nonce, $nonce, $key) — the AAD argument is the nonce itself. That is the entire puzzle.</figcaption></figure>
-<div class="flagbox"><div class="lab">FLAG</div><div class="val">a3a6e4e6afd1df7ac6b51f37f341e02a</div></div>
+<div class="flagbox"><div class="lab">FLAG</div><div class="val">REDACTED</div></div>
 <div class="box note"><div class="bt">Read the source, not the ciphertext</div><p>Guessing AEAD constructions from lengths alone wastes rounds. GLPI publishes GLPIKey.php; the primitive, the nonce length and the odd AAD are all spelled out there.</p></div>
 </section><section id="privesc" class="reveal">
 <h2><span class="idx">07</span>A sudo wildcard on rdiff-backup</h2>
 <p>ssh as owen works with the recovered password; sudo -l shows exactly one rule, built to look safe: rdiff-backup in --server mode, restricted to /opt/backup, read-only. The trailing * is the bug twice over.</p>
 <p>First, a sudoers wildcard matches the whole rest of the command line, not one argument. Second, rdiff-backup&#x27;s parser resolves a repeated flag with last-value-wins, so appending --restrict-path / --restrict-mode read-write replaces the jail while the line still matches the rule. The sudo&#x27;d server needs a client: --remote-schema runs the (local, unrestricted) command of your choice as the far end, and %s takes any host field you parse into the location. Back up root:: — that is / — into /tmp, and root.txt lands next to root&#x27;s own SSH key, owned by owen.</p>
 <figure><img src="/assets/shots/mgmt/08-root.png" alt="The client is unprivileged owen; the far end of the pipe is the sudo&#x27;d, now unrestricted server. The mirror of /root arrives in /tmp/rb." loading="lazy"><figcaption>The client is unprivileged owen; the far end of the pipe is the sudo&#x27;d, now unrestricted server. The mirror of /root arrives in /tmp/rb.</figcaption></figure>
-<div class="flagbox"><div class="lab">FLAG</div><div class="val">9135e779550755b75ef5d26188f1f532</div></div>
+<div class="flagbox"><div class="lab">FLAG</div><div class="val">REDACTED</div></div>
 <div class="box warn"><div class="bt">Restrict flags that overwrite their own restrictions</div><p>--restrict-path is a plain store in rdiff-backup&#x27;s argparse, not an append. A sudoers rule that pins it must forbid further arguments entirely — a trailing * hands the confinement back to the user.</p></div>
 </section><section id="wrap" class="reveal">
 <h2><span class="idx">08</span>Closing the loop</h2>

@@ -153,7 +153,7 @@ print(&quot;decrypted:&quot;, mks)&#x27;</pre>
 <h2><span class="idx">17</span>السلسلة، معاد بناؤها من أولها إلى آخرها</h2>
 <p>بخروج المفتاح الخاص من DPAPI لم يعد المسار المقصود تخمينًا، بل صفًا من الخطوات: اقتران CN=webmail-access بمفتاحه المستعاد في PFX، وتقديمه للواجهة المقفلة بالشهادات (certauth.sts هو اللوحة على جدار 403 ذاك، والجدار لم يتغير قط لأنه لم يكن يومًا يتحقق من كلمات مرور)، والدخول بصفة w.zhang. صندوق البريد هو المكان الذي يتحول فيه w.zhang إلى w.zhang.adm — الحساب الوحيد بحقوق enrollment على HTBA-SmartcardLogon، القالب الذي يسكّ شهادة smartcard لدخول النطاق. الـ smartcard logon يغلق الحلقة إلى domain admin. أما البدائل المزروعة في الدليل، b.miller مع DnsAdmins لمسار DC SYSTEM، و svc_wic مع SeRelabelPrivilege عبر GPO، فهي الطُعم المفترض أن تضيّع عليه بعد ظهرة كاملة.</p>
 <p>نفد المختبر قبل أن ينفد المسار: دوران الـ instance قتل النفق والـ PFX نصف مُجمَّع. الـ flagان أدناه يبقيان محجوبَين عمدًا — السلسلة المؤدية إليهما موثّقة، ومكسبهما متروك كتمرين على instance جديدة.</p>
-<div class="flagbox"><div class="lab">FLAG</div><div class="val">user.txt / root.txt — REDACTED</div></div>
+<div class="flagbox"><div class="lab">FLAG</div><div class="val">REDACTED</div></div>
 </section>
       <nav class="next">
         <a href="/writeups/secdojo-windows-lab/ar/">← خادمان بلا نطاق: من فخّ SCF إلى قراءة ملفات عمياء</a>

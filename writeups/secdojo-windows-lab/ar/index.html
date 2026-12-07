@@ -94,7 +94,7 @@ john --wordlist=/usr/share/wordlists/rockyou.txt --format=netntlmv2 h.txt</pre>
 <h2><span class="idx">08</span>‏WinRM و Pwn3d! والـ flag الأول</h2>
 <p>يطبع netexec العلامة (Pwn3d!) عندما يوثّق الحساب عبر WinRM بصلاحيات إدارية، ما يعني أيضًا أن ADMIN$ و C$ متاحة. أمر واحد يقرأ proof.txt من سطح المكتب.</p>
 <figure><img src="/assets/shots/secdojo/12-winrm-flag1.png" alt="علامة (Pwn3d!) والدليل الأول." loading="lazy"><figcaption>علامة (Pwn3d!) والدليل الأول.</figcaption></figure>
-<div class="flagbox"><div class="lab">FLAG</div><div class="val">flag_5f7f3df4_cd68_4e78_a313_1f26b24e9d29</div></div>
+<div class="flagbox"><div class="lab">FLAG</div><div class="val">REDACTED</div></div>
 </section><section id="post" class="reveal">
 <h2><span class="idx">09</span>ما يمنحك الجهاز بعد ذلك</h2>
 <p>يبدأ secretsdump خدمة RemoteRegistry عن بُعد ويسحب SAM المحلية وأسرار LSA ومفاتيح DPAPI. تحتوي SAM على Administrator ‏(RID 500) وحساب محلي LDAM يقاوم هاشه NT كلًّا من rockyou و rockyou مع Best64، وقد شغّلت الاثنين لأتأكد. أسرار LSA تحمل كلمة مرور خدمة ROOT#123 لا تعمل في أي مكان آخر، وتحقّقت من ذلك بالطريقة الصعبة على 101.</p>
@@ -120,7 +120,7 @@ john --wordlist=/usr/share/wordlists/rockyou.txt --format=netntlmv2 h.txt</pre>
 <p>رسائل الخطأ هي الخريطة. يجيب ‎&#x27;..\web.config&#x27; بـ «Could not find file &#x27;c:\windows\system32\web.config&#x27;»، فيمنحك cwd العملية (system32) وحقيقة أن traversal غير ممنوع إطلاقًا. المسارات النسبية تصعد والمطلقة تعمل، و proof.txt على سطح المكتب على بُعد POST واحد.</p>
 <pre class="cmd" data-cmd="python3 read.py download.aspx &#x27;C:\Users\Administrator\Desktop\proof.txt&#x27;">python3 read.py download.aspx &#x27;C:\Users\Administrator\Desktop\proof.txt&#x27;</pre>
 <div class="figflow"><figure><img src="/assets/shots/secdojo/16-aspx-discovery.png" alt="يسار: الأسماء الطويلة ‎.aspx تجيب 200 حيث يفشل ‎.asp بـ 404. يمين: الدليل الثاني، مطبوع بعد ‎&lt;/html&gt;." loading="lazy"><figcaption>يسار: الأسماء الطويلة ‎.aspx تجيب 200 حيث يفشل ‎.asp بـ 404. يمين: الدليل الثاني، مطبوع بعد ‎&lt;/html&gt;.</figcaption></figure><figure><img src="/assets/shots/secdojo/17-lfi-flag2.png" alt="يسار: الأسماء الطويلة ‎.aspx تجيب 200 حيث يفشل ‎.asp بـ 404. يمين: الدليل الثاني، مطبوع بعد ‎&lt;/html&gt;." loading="lazy"><figcaption>يسار: الأسماء الطويلة ‎.aspx تجيب 200 حيث يفشل ‎.asp بـ 404. يمين: الدليل الثاني، مطبوع بعد ‎&lt;/html&gt;.</figcaption></figure></div>
-<div class="flagbox"><div class="lab">FLAG</div><div class="val">flag_019127a3_3926_4894_bfbb_ac36f494ff5b</div></div>
+<div class="flagbox"><div class="lab">FLAG</div><div class="val">REDACTED</div></div>
 <div class="box warn"><div class="bt">الـ flag ليس في النموذج</div><p>محتوى الملف يكتبه Response.Write نهائي بعد وسم إغلاق ‎&lt;/html&gt;، لا داخل كتلة النموذج. إن حلّلت النموذج وحده فستقرّر أن التطبيق مكسور وتتجاوزه. كدت أفعل.</p></div>
 </section><section id="deadends" class="reveal">
 <h2><span class="idx">13</span>الطرق المسدودة، مُسعَّرة</h2>

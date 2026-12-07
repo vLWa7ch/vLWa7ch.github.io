@@ -153,7 +153,7 @@ print(&quot;decrypted:&quot;, mks)&#x27;</pre>
 <h2><span class="idx">17</span>The chain, reconstructed end to end</h2>
 <p>With the private key out of DPAPI, the intended path is no longer a guess, it is a queue of steps: pair CN=webmail-access with its recovered key into a PFX, present it to the certificate-gated front-end (certauth.sts is the plate on that 403 wall, and the wall never varied because it was never checking passwords), and walk in as w.zhang. The mailbox is where w.zhang becomes w.zhang.adm — the only account with enrollment rights on HTBA-SmartcardLogon, the template that mints a smartcard certificate for domain logon. Smartcard logon closes the loop to domain admin. The alternates planted in the directory, b.miller with DnsAdmins for a DC SYSTEM path, and svc_wic with SeRelabelPrivilege from a GPO, are the decoys you are supposed to waste an afternoon on.</p>
 <p>The hunt ran out of lab before it ran out of path: instance rotation killed the tunnel with the PFX half-assembled. Both flags below stay redacted on purpose — the chain to them is documented, earning them is left as an exercise on a fresh instance.</p>
-<div class="flagbox"><div class="lab">FLAG</div><div class="val">user.txt / root.txt — REDACTED</div></div>
+<div class="flagbox"><div class="lab">FLAG</div><div class="val">REDACTED</div></div>
 </section>
       <nav class="next">
         <a href="/writeups/secdojo-windows-lab/">← Two boxes, no domain: from an SCF bait to a blind LFI</a>

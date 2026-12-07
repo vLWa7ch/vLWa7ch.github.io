@@ -94,7 +94,7 @@ john --wordlist=/usr/share/wordlists/rockyou.txt --format=netntlmv2 h.txt</pre>
 <h2><span class="idx">08</span>WinRM, Pwn3d!, flag 1</h2>
 <p>netexec prints (Pwn3d!) when the account authenticates over WinRM with administrative rights, which also means ADMIN$ and C$ are reachable. One command reads proof.txt off the desktop.</p>
 <figure><img src="/assets/shots/secdojo/12-winrm-flag1.png" alt="The (Pwn3d!) marker and the first proof." loading="lazy"><figcaption>The (Pwn3d!) marker and the first proof.</figcaption></figure>
-<div class="flagbox"><div class="lab">FLAG</div><div class="val">flag_5f7f3df4_cd68_4e78_a313_1f26b24e9d29</div></div>
+<div class="flagbox"><div class="lab">FLAG</div><div class="val">REDACTED</div></div>
 </section><section id="post" class="reveal">
 <h2><span class="idx">09</span>What the box hands you after that</h2>
 <p>secretsdump starts RemoteRegistry remotely and pulls the local SAM, the LSA secrets and the DPAPI keys. The SAM holds Administrator (RID 500) and a local account LDAM whose NT hash survives rockyou and rockyou-with-Best64, both of which I ran to be sure. The LSA secrets contain a service password, ROOT#123, that works nowhere else, which I also verified the hard way on 101.</p>
@@ -120,7 +120,7 @@ john --wordlist=/usr/share/wordlists/rockyou.txt --format=netntlmv2 h.txt</pre>
 <p>The error messages are the map. &#x27;..\web.config&#x27; answers &quot;Could not find file &#x27;c:\windows\system32\web.config&#x27;&quot;, which tells you the process cwd is system32 and that traversal is not blocked in any way. Relative paths climb, absolute paths work, and the Desktop proof.txt is one POST away.</p>
 <pre class="cmd" data-cmd="python3 read.py download.aspx &#x27;C:\Users\Administrator\Desktop\proof.txt&#x27;">python3 read.py download.aspx &#x27;C:\Users\Administrator\Desktop\proof.txt&#x27;</pre>
 <div class="figflow"><figure><img src="/assets/shots/secdojo/16-aspx-discovery.png" alt="Left: the .aspx long names answer 200 where .asp 404s. Right: the second proof, printed after &lt;/html&gt;." loading="lazy"><figcaption>Left: the .aspx long names answer 200 where .asp 404s. Right: the second proof, printed after &lt;/html&gt;.</figcaption></figure><figure><img src="/assets/shots/secdojo/17-lfi-flag2.png" alt="Left: the .aspx long names answer 200 where .asp 404s. Right: the second proof, printed after &lt;/html&gt;." loading="lazy"><figcaption>Left: the .aspx long names answer 200 where .asp 404s. Right: the second proof, printed after &lt;/html&gt;.</figcaption></figure></div>
-<div class="flagbox"><div class="lab">FLAG</div><div class="val">flag_019127a3_3926_4894_bfbb_ac36f494ff5b</div></div>
+<div class="flagbox"><div class="lab">FLAG</div><div class="val">REDACTED</div></div>
 <div class="box warn"><div class="bt">The flag is not in the form</div><p>The file content is written by a final Response.Write, after the closing &lt;/html&gt; tag, not inside the form block. If you parse only the form you will decide the app is broken and move on. I nearly did.</p></div>
 </section><section id="deadends" class="reveal">
 <h2><span class="idx">13</span>Dead ends, priced</h2>

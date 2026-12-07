@@ -159,5 +159,5 @@ html.jfx figure img.ld{opacity:1}
 .toc a.cur{color:var(--red)}
 .toc a.cur .n{color:var(--red)}
 @media (prefers-reduced-motion:reduce){.brand .caret,.tcaret,.now .dot,.hero::before,.hero::after,.marqin,.heroin,.flagbox::before{animation:none!important}.pulse polyline{animation:none!important}.progress{transition:none}html.jfx .reveal.pre{opacity:1;transform:none;filter:none;transition:none}html.jfx .term .ln{opacity:1;animation:none}html.jfx figure img{opacity:1;transition:none}}
-@media (max-width:1020px){.layout{grid-template-columns:1fr}.toc{display:none}.wrow{grid-template-columns:44px minmax(0,1fr)}.wmeta{grid-column:2;text-align:start;padding-top:0}}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}.toc{display:flex;position:static;flex-wrap:nowrap;overflow-x:auto;gap:4px 22px;padding:14px 0 10px;border-bottom:1px solid var(--border);margin-bottom:26px;line-height:1.6;scrollbar-width:thin}.toc .toch{display:none}.toc a{white-space:nowrap}.wrow{grid-template-columns:44px minmax(0,1fr)}.wmeta{grid-column:2;text-align:start;padding-top:0}}
 @media (max-width:600px){body{font-size:15px}.term{font-size:12px}h2{font-size:20px}.wtitle{font-size:19px}.wmeta{display:none}pre.cmd{font-size:11.5px;padding:14px 48px 14px 14px}}

