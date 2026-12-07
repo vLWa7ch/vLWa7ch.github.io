@@ -30,7 +30,7 @@
   <p class="crumb"><a href="/">lwa7ch_</a> / writeups / secdojo-windows-lab</p>
   <h1 class="title">Two boxes, no domain: from an SCF bait to a blind LFI</h1>
   <p class="subtitle">Windows Server 2012 R2, workgroup, guest-writable share, and an IIS app nobody links to. The winning chain is six small leaks stacked, not one exploit.</p>
-  <div class="meta"><span class="b">SecDojo</span><span class="b med">Medium</span><span class="b ok">2/2 flags</span><span>2026-12-02</span><span>·</span><span>~2 h</span><span>·</span><span>14 min</span></div>
+  <div class="meta"><span class="b">SecDojo</span><span class="b med">Medium</span><span>2026-12-02</span><span>·</span><span>~2 h</span><span>·</span><span>14 min</span></div>
   <div class="path"><span class="chip">guest SMB</span><span class="sep">→</span><span class="chip">writable share</span><span class="sep">→</span><span class="chip">.scf bait</span><span class="sep">→</span><span class="chip">NetNTLMv2</span><span class="sep">→</span><span class="chip">rockyou</span><span class="sep">→</span><span class="chip">WinRM</span><span class="sep">→</span><span class="chip">flag 1</span><span class="sep">→</span><span class="chip">IIS 8.3</span><span class="sep">→</span><span class="chip">files.aspx</span><span class="sep">→</span><span class="chip">file read</span><span class="sep">→</span><span class="chip">flag 2</span></div>
   <div class="meta" style="margin-top:10px"><span class="b">smb</span><span class="b">ntlm</span><span class="b">scf</span><span class="b">responder</span><span class="b">iis</span><span class="b">8.3</span><span class="b">lfi</span></div>
 </div>

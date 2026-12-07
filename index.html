@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>lwa7ch — AD lab writeups</title>
-<meta name="description" content="Heads up: these writeups contain full solutions, flags and lab credentials. All targets are legal CTF lab platforms.">
+<meta name="description" content="AD lab writeups — Hamza El Mourabit — offensive security engineering student">
 <meta name="theme-color" content="#0a0a0c">
 <meta property="og:title" content="lwa7ch — AD lab writeups">
-<meta property="og:description" content="Heads up: these writeups contain full solutions, flags and lab credentials. All targets are legal CTF lab platforms.">
+<meta property="og:description" content="AD lab writeups — Hamza El Mourabit — offensive security engineering student">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0c'/%3E%3Cpath d='M7 11l6 5-6 5' stroke='%23ff3b47' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M16 22h9' stroke='%23ff3b47' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,10 +30,9 @@
   <p class="kicker heroin"><span class="k">❯</span> Hamza El Mourabit — offensive security engineering student</p>
   <h1 class="big heroin d1" id="hero-h1">AD lab writeups<span class="red">_</span></h1>
   <div class="term heroin d2" id="term"><div class="ln"><span class="p">❯</span><span class="c">lwa7ch@kali:~$ whoami</span></div><div class="ln"><span class="p"> </span><span class="c">offensive security researcher. I hunt AD labs and publish</span></div><div class="ln"><span class="p"> </span><span class="c">everything: real command outputs, timings, dead ends, and</span></div><div class="ln"><span class="p"> </span><span class="c">the exact bytes that made each chain work.</span></div><div class="ln"><span class="p">❯</span><span class="c">lwa7ch@kali:~$ ls writeups/<span class="tcaret"></span></span></div></div>
-  <p class="now heroin d3"><span class="dot"></span><span class="nl">currently hunting:</span> HTB Handler (insane) — roaming-cert chain, flags pending</p>
+  <a class="cta heroin d3" href="/writeups/htb-handler/">read the latest hunt <span class="ar">→</span></a>
+  <p class="now heroin d4"><span class="dot"></span><span class="nl">currently hunting:</span> HTB Handler (insane) — roaming-cert chain, hunt in progress</p>
   <p class="statsline heroin d4">2 labs · 32 terminal captures · EN / FR / AR</p>
-  <a class="cta heroin d4" href="/writeups/htb-handler/">read the latest hunt <span class="ar">→</span></a>
-  <p class="spoiler heroin d4">Heads up: these writeups contain full solutions, flags and lab credentials. All targets are legal CTF lab platforms.</p>
 </div>
 <div class="marq" aria-hidden="true"><div class="marqin"><span>SMB null sessions</span><b>✦</b><span>SCF baits</span><b>✦</b><span>NetNTLMv2</span><b>✦</b><span>Responder</span><b>✦</b><span>IIS 8.3 oracles</span><b>✦</b><span>LFI</span><b>✦</b><span>DPAPI</span><b>✦</b><span>credential roaming</span><b>✦</b><span>AD CS</span><b>✦</b><span>Kerberoast</span><b>✦</b><span>BloodHound</span><b>✦</b><span>secretsdump</span><b>✦</b><span>WinRM</span><b>✦</b><span>smartcard logon</span><b>✦</b><span>SMB null sessions</span><b>✦</b><span>SCF baits</span><b>✦</b><span>NetNTLMv2</span><b>✦</b><span>Responder</span><b>✦</b><span>IIS 8.3 oracles</span><b>✦</b><span>LFI</span><b>✦</b><span>DPAPI</span><b>✦</b><span>credential roaming</span><b>✦</b><span>AD CS</span><b>✦</b><span>Kerberoast</span><b>✦</b><span>BloodHound</span><b>✦</b><span>secretsdump</span><b>✦</b><span>WinRM</span><b>✦</b><span>smartcard logon</span><b>✦</b></div></div>
 <div class="wrap">
@@ -44,7 +43,7 @@
   <div>
     <a class="wtitle" href="/writeups/secdojo-windows-lab/">Two boxes, no domain: from an SCF bait to a blind LFI</a>
     <p class="wdesc">A workgroup of two standalone 2012 R2 boxes where every classic Windows attack is dead by design. Guest-writable share, SCF bait, a three-second crack, then an 8.3 oracle into a blind file read.</p>
-    <div><span class="b">SecDojo</span><span class="b med">Medium</span><span class="b ok">2/2 flags</span><span class="b">~2 h</span><span class="b">14 min</span></div>
+    <div><span class="b">SecDojo</span><span class="b med">Medium</span><span class="b">~2 h</span><span class="b">14 min</span></div>
   </div>
   <div class="wmeta">2026-12-02</div>
 </article>

@@ -357,6 +357,8 @@ def badge_diff(d):
 
 
 def badge_status(s):
+    if not s:
+        return ""
     kind, label = s
     return f'<span class="b {kind}">{e(label)}</span>'
 
@@ -393,10 +395,9 @@ def build_home(lang):
   <p class="kicker heroin"><span class="k">❯</span> {e(m["kicker"])}</p>
   <h1 class="big heroin d1" id="hero-h1">{e(m["tagline"])}<span class="red">_</span></h1>
   <div class="term heroin d2" id="term">{term_lines}</div>
-  <p class="now heroin d3"><span class="dot"></span><span class="nl">{e(m["now_label"])}:</span> {e(m["now_text"])}</p>
+  <a class="cta heroin d3" href="/writeups/htb-handler/{lang_of(lang)}">{e(m["cta_label"])} <span class="ar">→</span></a>
+  <p class="now heroin d4"><span class="dot"></span><span class="nl">{e(m["now_label"])}:</span> {e(m["now_text"])}</p>
   <p class="statsline heroin d4">{e(m["stats"])}</p>
-  <a class="cta heroin d4" href="/writeups/htb-handler/{lang_of(lang)}">{e(m["cta_label"])} <span class="ar">→</span></a>
-  <p class="spoiler heroin d4">{e(m["spoiler"])}</p>
 </div>
 <div class="marq" aria-hidden="true"><div class="marqin">{marq}</div></div>
 <div class="wrap">
@@ -411,7 +412,7 @@ def build_home(lang):
 </body>
 </html>
 """
-    out = head(f"lwa7ch — {m['tagline']}", m["spoiler"], langc, dirn)
+    out = head(f"lwa7ch — {m['tagline']}", f"{m['tagline']} — {m['kicker']}", langc, dirn)
     out += topbar(lang, base, home)
     out += body
     dest = SITE / "index.html" if lang == "en" else SITE / lang / "index.html"

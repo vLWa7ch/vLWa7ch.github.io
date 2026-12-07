@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>lwa7ch — writeups de labs AD</title>
-<meta name="description" content="Avertissement : ces writeups contiennent les solutions complètes, les flags et des credentials de lab. Toutes les cibles sont des plateformes de lab CTF légales.">
+<meta name="description" content="writeups de labs AD — Hamza El Mourabit — étudiant en ingénierie de la sécurité offensive">
 <meta name="theme-color" content="#0a0a0c">
 <meta property="og:title" content="lwa7ch — writeups de labs AD">
-<meta property="og:description" content="Avertissement : ces writeups contiennent les solutions complètes, les flags et des credentials de lab. Toutes les cibles sont des plateformes de lab CTF légales.">
+<meta property="og:description" content="writeups de labs AD — Hamza El Mourabit — étudiant en ingénierie de la sécurité offensive">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0c'/%3E%3Cpath d='M7 11l6 5-6 5' stroke='%23ff3b47' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M16 22h9' stroke='%23ff3b47' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,10 +30,9 @@
   <p class="kicker heroin"><span class="k">❯</span> Hamza El Mourabit — étudiant en ingénierie de la sécurité offensive</p>
   <h1 class="big heroin d1" id="hero-h1">writeups de labs AD<span class="red">_</span></h1>
   <div class="term heroin d2" id="term"><div class="ln"><span class="p">❯</span><span class="c">lwa7ch@kali:~$ whoami</span></div><div class="ln"><span class="p"> </span><span class="c">chercheur en sécurité offensive. Je chasse des labs AD et</span></div><div class="ln"><span class="p"> </span><span class="c">je publie tout : sorties de commandes réelles, timings,</span></div><div class="ln"><span class="p"> </span><span class="c">impasses, et les octets exacts de chaque chaîne.</span></div><div class="ln"><span class="p">❯</span><span class="c">lwa7ch@kali:~$ ls writeups/<span class="tcaret"></span></span></div></div>
-  <p class="now heroin d3"><span class="dot"></span><span class="nl">en chasse actuellement:</span> HTB Handler (insane) — chaîne certificat-roaming, flags en attente</p>
+  <a class="cta heroin d3" href="/writeups/htb-handler/fr/">lire le dernier hunt <span class="ar">→</span></a>
+  <p class="now heroin d4"><span class="dot"></span><span class="nl">en chasse actuellement:</span> HTB Handler (insane) — chaîne certificat-roaming, hunt en cours</p>
   <p class="statsline heroin d4">2 labs · 32 captures de terminal · EN / FR / AR</p>
-  <a class="cta heroin d4" href="/writeups/htb-handler/fr/">lire le dernier hunt <span class="ar">→</span></a>
-  <p class="spoiler heroin d4">Avertissement : ces writeups contiennent les solutions complètes, les flags et des credentials de lab. Toutes les cibles sont des plateformes de lab CTF légales.</p>
 </div>
 <div class="marq" aria-hidden="true"><div class="marqin"><span>SMB null sessions</span><b>✦</b><span>SCF baits</span><b>✦</b><span>NetNTLMv2</span><b>✦</b><span>Responder</span><b>✦</b><span>IIS 8.3 oracles</span><b>✦</b><span>LFI</span><b>✦</b><span>DPAPI</span><b>✦</b><span>credential roaming</span><b>✦</b><span>AD CS</span><b>✦</b><span>Kerberoast</span><b>✦</b><span>BloodHound</span><b>✦</b><span>secretsdump</span><b>✦</b><span>WinRM</span><b>✦</b><span>smartcard logon</span><b>✦</b><span>SMB null sessions</span><b>✦</b><span>SCF baits</span><b>✦</b><span>NetNTLMv2</span><b>✦</b><span>Responder</span><b>✦</b><span>IIS 8.3 oracles</span><b>✦</b><span>LFI</span><b>✦</b><span>DPAPI</span><b>✦</b><span>credential roaming</span><b>✦</b><span>AD CS</span><b>✦</b><span>Kerberoast</span><b>✦</b><span>BloodHound</span><b>✦</b><span>secretsdump</span><b>✦</b><span>WinRM</span><b>✦</b><span>smartcard logon</span><b>✦</b></div></div>
 <div class="wrap">
@@ -44,7 +43,7 @@
   <div>
     <a class="wtitle" href="/writeups/secdojo-windows-lab/fr/">Deux machines, pas de domaine : du bait SCF au LFI à l&#x27;aveugle</a>
     <p class="wdesc">Un workgroup de deux 2012 R2 standalone où chaque attaque Windows classique est morte par design. Partage inscriptible via Guest, bait SCF, un crack en trois secondes, puis un oracle 8.3 vers une lecture de fichier à l&#x27;aveugle.</p>
-    <div><span class="b">SecDojo</span><span class="b med">Medium</span><span class="b ok">2/2 flags</span><span class="b">~2 h</span><span class="b">14 min</span></div>
+    <div><span class="b">SecDojo</span><span class="b med">Medium</span><span class="b">~2 h</span><span class="b">14 min</span></div>
   </div>
   <div class="wmeta">2026-12-02</div>
 </article>
