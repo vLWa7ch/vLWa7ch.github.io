@@ -6,13 +6,17 @@ import sys
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 import content_en, content_fr, content_ar  # noqa: E402
+import cap_content  # noqa: E402
 
-SITE = pathlib.Path.home() / "lwa7ch.github.io"
+SITE = pathlib.Path(__file__).resolve().parent.parent
 C = {"en": content_en, "fr": content_fr, "ar": content_ar}
+CAPC = {"en": cap_content.CAP_EN, "fr": cap_content.CAP_FR, "ar": cap_content.CAP_AR}
 LANGMETA = {"en": ("en", "ltr"), "fr": ("fr", "ltr"), "ar": ("ar", "rtl")}
 TABS = [("en", "EN"), ("fr", "FR"), ("ar", "AR")]
 W1, W2 = content_en.SEC, content_en.HAN
-ORDER = [W1, W2]
+W3 = CAPC["en"]
+ORDER = [("SEC", W1), ("HAN", W2), ("CAP", W3)]
+DESCKEY = {"SEC": "w1_desc", "HAN": "w2_desc", "CAP": "w3_desc"}
 
 CSS = """
 :root{--bg:#0a0a0c;--surface:#101014;--surface2:#15151b;--border:#23232a;--border2:#2f2f38;
@@ -379,15 +383,15 @@ def build_home(lang):
     base = home_urls()
     home = "/"
     cards = []
-    for i, w in enumerate(ORDER, 1):
-        wm = getattr(C[lang], "SEC" if w is W1 else "HAN")
+    for i, (key, w) in enumerate(ORDER, 1):
+        wm = CAPC[lang] if key == "CAP" else getattr(C[lang], key)
         link = f"/writeups/{wm['slug']}/" + lang_of(lang)
         cards.append(f"""
 <article class="wrow wrap reveal">
   <div class="wnum">0{i}</div>
   <div>
     <a class="wtitle" href="{link}">{e(wm["title"])}</a>
-    <p class="wdesc">{e(m["w1_desc"] if w is W1 else m["w2_desc"])}</p>
+    <p class="wdesc">{e(m[DESCKEY[key]] if DESCKEY[key] in m else cap_content.HOME_ADD[lang])}</p>
     <div>{badge_platform(wm["platform"])}{badge_diff(wm["difficulty"])}{badge_status(wm["status"])}<span class="b">{e(wm["duration"])}</span><span class="b">{e(wm["readtime"])}</span></div>
   </div>
   <div class="wmeta">{e(wm["date"])}</div>
@@ -413,7 +417,7 @@ def build_home(lang):
   <p class="kicker heroin"><span class="k">❯</span> {e(m["kicker"])}</p>
   <h1 class="big heroin d1" id="hero-h1">{e(m["tagline"])}<span class="red">_</span></h1>
   <div class="term heroin d2" id="term">{term_lines}</div>
-  <a class="cta heroin d3" href="/writeups/htb-handler/{lang_of(lang)}">{e(m["cta_label"])} <span class="ar">→</span></a>
+  <a class="cta heroin d3" href="/writeups/htb-cap/{lang_of(lang)}">{e(m["cta_label"])} <span class="ar">→</span></a>
   <p class="now heroin d4"><span class="dot"></span><span class="nl">{e(m["now_label"])}:</span> {e(m["now_text"])}</p>
   <p class="statsline heroin d4">{e(m["stats"])}</p>
 </div>
@@ -440,13 +444,13 @@ def build_home(lang):
     return str(dest.relative_to(SITE))
 
 
-def build_article(w, lang):
-    m = getattr(C[lang], "SEC" if w is W1 else "HAN")
+def build_article(key, w, lang):
+    m = CAPC[lang] if key == "CAP" else getattr(C[lang], key)
     langc, dirn = LANGMETA[lang]
     base = art_urls(w["slug"])
     home = "/"
-    other = W2 if w is W1 else W1
-    om = getattr(C[lang], "HAN" if w is W1 else "SEC")
+    okey, ow = next((k, x) for k, x in ORDER if k != key)
+    om = CAPC[lang] if okey == "CAP" else getattr(C[lang], okey)
     other_link = f"/writeups/{om['slug']}/" + lang_of(lang)
 
     toc, secs = [], []
@@ -541,9 +545,9 @@ manifest = []
 manifest.append("assets/style.css")
 for lang in ("en", "fr", "ar"):
     manifest.append(build_home(lang))
-for w in (W1, W2):
+for key, w in ORDER:
     for lang in ("en", "fr", "ar"):
-        manifest.append(build_article(w, lang))
+        manifest.append(build_article(key, w, lang))
 
 # redirect stubs for the old extension-style URLs (pre-restructure)
 REDIR = ('<!doctype html>\n<html lang="en">\n<head><meta charset="utf-8"><title>lwa7ch</title>\n'

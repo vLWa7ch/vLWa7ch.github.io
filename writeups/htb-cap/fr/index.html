@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cap — lwa7ch</title>
+<meta name="description" content="Un « tableau de bord de sécurité » Flask qui garde un snapshot de trop : IDOR vers un pcap brut, identifiants FTP en clair, et un python3.8 affublé de cap_setuid.">
+<meta name="theme-color" content="#0a0a0c">
+<meta property="og:title" content="Cap — lwa7ch">
+<meta property="og:description" content="Un « tableau de bord de sécurité » Flask qui garde un snapshot de trop : IDOR vers un pcap brut, identifiants FTP en clair, et un python3.8 affublé de cap_setuid.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0c'/%3E%3Cpath d='M7 11l6 5-6 5' stroke='%23ff3b47' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M16 22h9' stroke='%23ff3b47' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="top wrap">
+  <a class="brand" href="/">lwa7ch<span class="caret">_</span></a>
+  <nav class="navr">
+    <a class="navlink" href="/">writeups</a>
+    <a class="navlink" href="https://github.com/vLWa7ch" target="_blank" rel="noopener">github</a>
+    <a class="navlink" href="https://www.linkedin.com/in/hamza-el-mourabit-47986934b/" target="_blank" rel="noopener">linkedin</a>
+    <nav class="langs" aria-label="language"><a href="/writeups/htb-cap/" hreflang="en">EN</a><a class="on" href="/writeups/htb-cap/fr/" hreflang="fr">FR</a><a href="/writeups/htb-cap/ar/" hreflang="ar">AR</a></nav>
+  </nav>
+</header>
+<div class="progress" id="prog" aria-hidden="true"></div>
+<div class="arthead wrap">
+  <p class="crumb"><a href="/">lwa7ch_</a> / writeups / htb-cap</p>
+  <h1 class="title">Cap</h1>
+  <p class="subtitle">Un « tableau de bord de sécurité » Flask qui garde un snapshot de trop : IDOR vers un pcap brut, identifiants FTP en clair, et un python3.8 affublé de cap_setuid.</p>
+  <div class="meta"><span class="b">Hack The Box</span><span class="b med">Easy</span><span>2026-12-07</span><span>·</span><span>~35 min</span><span>·</span><span>8 min</span></div>
+  <div class="path"><span class="chip">nmap</span><span class="sep">→</span><span class="chip">dashboard</span><span class="sep">→</span><span class="chip">/data/0</span><span class="sep">→</span><span class="chip">pcap brut</span><span class="sep">→</span><span class="chip">creds FTP</span><span class="sep">→</span><span class="chip">ssh</span><span class="sep">→</span><span class="chip">user.txt</span><span class="sep">→</span><span class="chip">cap_setuid</span><span class="sep">→</span><span class="chip">root.txt</span></div>
+  <div class="meta" style="margin-top:10px"><span class="b">ftp</span><span class="b">pcap</span><span class="b">idor</span><span class="b">gunicorn</span><span class="b">flask</span><span class="b">getcap</span><span class="b">cap_setuid</span></div>
+</div>
+<div class="wrap">
+  <div class="layout">
+    <aside class="toc">
+      <div class="toch">toc</div>
+      <a href="#recon"><span class="n">01</span>Trois ports et une personnalité</a><a href="#app"><span class="n">02</span>Lire le dashboard avant de l&#x27;attaquer</a><a href="#pcap"><span class="n">03</span>72 paquets, 2 qui comptent</a><a href="#user"><span class="n">04</span>ssh en tant que nathan</a><a href="#privesc"><span class="n">05</span>La box s&#x27;appelle Cap pour une raison</a><a href="#wrap"><span class="n">06</span>Boucler la boucle</a>
+    </aside>
+    <article class="art">
+      <p class="reveal">Cap se présente comme un dashboard de capture réseau : Gunicorn sur le port 80, un bouton /capture qui prend un snapshot de cinq secondes, et une page d&#x27;analyse par snapshot. Box Easy, et elle l&#x27;assume : pas d&#x27;exploit-db, pas de CVE. Toute la chaîne tient à deux négligences — quels snapshots l&#x27;application laisse lire, et quel binaire porte une capability qu&#x27;il ne devrait pas porter.</p><p class="reveal">Tout ce qui suit vient de la session réelle : sortie nmap authentique, octets réels du pcap divulgué, privesc en une ligne. Les impasses sont courtes mais formatrices — cette box punit celui qui fuzz des endpoints au lieu de lire ce que l&#x27;app affiche déjà.</p>
+      <section id="recon" class="reveal">
+<h2><span class="idx">01</span>Trois ports et une personnalité</h2>
+<p>vsftpd, OpenSSH et une app Gunicorn qui se titre « Security Dashboard ». L&#x27;FTP anonyme est refusé, et l&#x27;app web constitue toute la surface. Un scan complet prend moins d&#x27;une minute et livre l&#x27;essentiel.</p>
+<figure><img src="/assets/shots/cap/01-nmap.png" alt="21/22/80. Gunicorn = app Python : la source est souvent à un traversal près — ou, ici, l&#x27;app vous tend ses propres données." loading="lazy"><figcaption>21/22/80. Gunicorn = app Python : la source est souvent à un traversal près — ou, ici, l&#x27;app vous tend ses propres données.</figcaption></figure>
+</section><section id="app" class="reveal">
+<h2><span class="idx">02</span>Lire le dashboard avant de l&#x27;attaquer</h2>
+<p>La nav liste quatre routes : /ip (ifconfig), /netstat (netstat -tlnp), /capture et /data. /capture lance un tcpdump de cinq secondes et redirige vers /data/N, N étant le compteur de snapshots. La page d&#x27;analyse n&#x27;affiche que quatre compteurs de paquets.</p>
+<p>Le compteur est la faille. Ma capture à moi était /data/1. Mais /data/0 répondait aussi, avec 72 paquets que je n&#x27;avais pas générés : un ancien snapshot jamais nettoyé. Et chaque page /data porte un bouton Download : /download/&lt;n&gt; sert le pcap brut, sans aucune vérification de propriété.</p>
+<figure><img src="/assets/shots/cap/02-snapshot0.png" alt="/data/0 : 72 paquets, IP 69, TCP 69, UDP 0. Je n&#x27;ai jamais capturé ça." loading="lazy"><figcaption>/data/0 : 72 paquets, IP 69, TCP 69, UDP 0. Je n&#x27;ai jamais capturé ça.</figcaption></figure>
+<div class="box note"><div class="bt">L&#x27;IDOR est un exercice de lecture</div><p>L&#x27;app ne vérifie jamais que l&#x27;id du snapshot appartient à la session. Chaque pcap numéroté du stock est à une URL. Sur une box dédiée à la supervision, les données de supervision sont le butin.</p></div>
+</section><section id="pcap" class="reveal">
+<h2><span class="idx">03</span>72 paquets, 2 qui comptent</h2>
+<p>curl sur le pcap, puis strings. Un canal de contrôle FTP occupe le milieu de la capture : une ligne USER, une réponse 331, et une ligne PASS en clair. L&#x27;authentification FTP ne connaît pas l&#x27;ambiguïté — la box livre ses propres identifiants.</p>
+<pre class="cmd" data-cmd="curl -s http://10.129.156.253/download/0 -o cap0.pcap
+strings cap0.pcap | grep -iE &#x27;USER|PASS&#x27;">curl -s http://10.129.156.253/download/0 -o cap0.pcap
+strings cap0.pcap | grep -iE &#x27;USER|PASS&#x27;</pre>
+<figure><img src="/assets/shots/cap/03-pcap-leak.png" alt="USER nathan, 331 Please specify the password., PASS — en clair." loading="lazy"><figcaption>USER nathan, 331 Please specify the password., PASS — en clair.</figcaption></figure>
+</section><section id="user" class="reveal">
+<h2><span class="idx">04</span>ssh en tant que nathan</h2>
+<p>Les identifiants passent en SSH (ils passent aussi en FTP — même compte local). user.txt est dans le home, sans détour.</p>
+<pre class="cmd" data-cmd="sshpass -p &#x27;Buck3tH4TF0RM3!&#x27; ssh nathan@10.129.156.253 &#x27;cat ~/user.txt&#x27;">sshpass -p &#x27;Buck3tH4TF0RM3!&#x27; ssh nathan@10.129.156.253 &#x27;cat ~/user.txt&#x27;</pre>
+<figure><img src="/assets/shots/cap/04-user.png" alt="Première preuve de possession." loading="lazy"><figcaption>Première preuve de possession.</figcaption></figure>
+<div class="flagbox"><div class="lab">FLAG</div><div class="val">ee255326af06a65ed4cc7b2088aa983a</div></div>
+</section><section id="privesc" class="reveal">
+<h2><span class="idx">05</span>La box s&#x27;appelle Cap pour une raison</h2>
+<p>getcap -r / répond aussitôt : /usr/bin/python3.8 porte cap_setuid. Un interpréteur avec cap_setuid, c&#x27;est un shell root avec des étapes en plus — une ligne, pas de compilateur, pas de gymnastique GTFOBins au-delà du classique os.setuid(0).</p>
+<pre class="cmd" data-cmd="getcap -r / 2&gt;/dev/null
+/usr/bin/python3.8 -c &#x27;import os; os.setuid(0); os.system(&quot;cat /root/root.txt&quot;)&#x27;">getcap -r / 2&gt;/dev/null
+/usr/bin/python3.8 -c &#x27;import os; os.setuid(0); os.system(&quot;cat /root/root.txt&quot;)&#x27;</pre>
+<div class="figflow"><figure><img src="/assets/shots/cap/05-getcap.png" alt="À gauche : la liste des capabilities. À droite : le one-liner et la seconde preuve." loading="lazy"><figcaption>À gauche : la liste des capabilities. À droite : le one-liner et la seconde preuve.</figcaption></figure><figure><img src="/assets/shots/cap/06-root.png" alt="À gauche : la liste des capabilities. À droite : le one-liner et la seconde preuve." loading="lazy"><figcaption>À gauche : la liste des capabilities. À droite : le one-liner et la seconde preuve.</figcaption></figure></div>
+<div class="flagbox"><div class="lab">FLAG</div><div class="val">3a56b3519a82e75172d1010a24be5561</div></div>
+<div class="box warn"><div class="bt">Lire le nom de la box</div><p>Quand la machine s&#x27;appelle Cap et que la privesc est une capability, l&#x27;indice était dans le titre. sudo -l était une impasse — la box n&#x27;a jamais prévu sudo.</p></div>
+</section><section id="wrap" class="reveal">
+<h2><span class="idx">06</span>Boucler la boucle</h2>
+<p>Les deux flags soumis via l&#x27;API de la plateforme dans la même session, machine terminée en CLI, cible suivante spawnée sans ouvrir de navigateur. Toute la box tient en une leçon de rétention : une fonctionnalité qui conserve des données au-delà de la session qui les a créées est une primitive de fuite, et les apps de « monitoring » en sont le meilleur terrain de chasse.</p>
+<figure><img src="/assets/shots/cap/07-api.png" alt="Soumission des flags via l&#x27;API : machine_pwned true." loading="lazy"><figcaption>Soumission des flags via l&#x27;API : machine_pwned true.</figcaption></figure>
+</section>
+      <nav class="next">
+        <a href="/writeups/secdojo-windows-lab/fr/">← Deux machines, pas de domaine : du bait SCF au LFI à l&#x27;aveugle</a>
+        <a href="/">↑ writeups</a>
+      </nav>
+    </article>
+  </div>
+</div>
+<footer class="foot wrap">
+  <span>© 2026 Hamza El Mourabit — lwa7ch</span>
+  <a href="https://github.com/vLWa7ch" target="_blank" rel="noopener">github.com/vLWa7ch</a>
+</footer>
+<script>
+document.querySelectorAll('pre.cmd').forEach(function(pre){
+  var b=document.createElement('button');b.className='copy';b.type='button';b.textContent='copy';
+  b.addEventListener('click',function(){
+    var t=pre.getAttribute('data-cmd')||pre.textContent;
+    navigator.clipboard.writeText(t).then(function(){b.textContent='ok';setTimeout(function(){b.textContent='copy';},1300);});
+  });
+  pre.appendChild(b);
+});
+document.documentElement.classList.add('jfx');
+(function(){ // reading progress
+  var p = document.getElementById('prog');
+  if (!p) return;
+  var upd = function(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var v = max > 0 ? (h.scrollTop || document.body.scrollTop) / max : 0;
+    p.style.width = (v * 100).toFixed(2) + '%';
+  };
+  addEventListener('scroll', upd, {passive: true});
+  addEventListener('resize', upd);
+  upd();
+})();
+(function(){ // scroll reveals
+  var els = document.querySelectorAll('.reveal');
+  if (!els.length) return;
+  var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (rm || !('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+    });
+  }, {rootMargin: '0px 0px -6% 0px', threshold: 0.04});
+  els.forEach(function(el){ el.classList.add('pre'); io.observe(el); });
+  setTimeout(function(){ els.forEach(function(el){ el.classList.remove('pre'); }); }, 5000); // safety net
+})();
+(function(){ // terminal typing, line by line
+  var t = document.getElementById('term');
+  if (!t) return;
+  var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var lines = t.querySelectorAll('.ln');
+  if (rm || !lines.length) return;
+  var i = 0;
+  var tick = function(){
+    if (i >= lines.length) return;
+    lines[i].classList.add('typed');
+    var isCmd = !!lines[i].querySelector('.p') && lines[i].querySelector('.p').textContent.trim() !== '';
+    i++;
+    setTimeout(tick, isCmd ? 420 : 130);
+  };
+  setTimeout(tick, 300);
+})();
+(function(){ // toc scrollspy
+  var toc = document.querySelector('.toc');
+  if (!toc || !('IntersectionObserver' in window)) return;
+  var links = {};
+  toc.querySelectorAll('a').forEach(function(a){ links[a.getAttribute('href').slice(1)] = a; });
+  var secs = document.querySelectorAll('article.art section[id]');
+  if (!secs.length) return;
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting && links[en.target.id]) {
+        toc.querySelectorAll('a.cur').forEach(function(x){ x.classList.remove('cur'); });
+        links[en.target.id].classList.add('cur');
+      }
+    });
+  }, {rootMargin: '-12% 0px -72% 0px'});
+  secs.forEach(function(s){ io.observe(s); });
+})();
+(function(){ // decode/scramble the hero title
+  var h = document.getElementById('hero-h1');
+  if (!h) return;
+  var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var caret = h.querySelector('.red');
+  var target = h.textContent.replace(/_$/, '');
+  if (rm || !target) return;
+  var glyphs = '#@$%&*+=<>/[]{}—';
+  var q = [], frame = 0;
+  for (var i = 0; i < target.length; i++) {
+    var start = Math.floor(Math.random() * 18);
+    var end = start + Math.floor(Math.random() * 18) + 12;
+    q.push({ start: frame + start, end: frame + end, ch: target[i] });
+  }
+  h.textContent = '';
+  var out = document.createElement('span');
+  h.appendChild(out);
+  var iv = setInterval(function() {
+    var txt = '', complete = 0;
+    for (var i = 0; i < q.length; i++) {
+      var it = q[i];
+      if (frame >= it.end) { txt += it.ch; complete++; }
+      else if (frame >= it.start) { txt += (it.ch === ' ') ? ' ' : glyphs.charAt(Math.floor(Math.random() * glyphs.length)); }
+      else { txt += ' '; }
+    }
+    out.textContent = txt;
+    frame += 1.4;
+    if (complete === q.length) {
+      clearInterval(iv);
+      out.textContent = target;
+      if (caret) h.appendChild(caret);
+    }
+  }, 32);
+})();
+(function(){ // figure fade-in on load
+  document.querySelectorAll('figure img').forEach(function(im){
+    if (im.complete && im.naturalWidth > 0) { im.classList.add('ld'); return; }
+    im.addEventListener('load', function(){ im.classList.add('ld'); });
+    im.addEventListener('error', function(){ im.classList.add('ld'); });
+  });
+})();
+</script>
+</body>
+</html>
