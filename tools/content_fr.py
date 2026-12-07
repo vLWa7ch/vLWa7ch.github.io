@@ -365,6 +365,7 @@ HOME = {
     "now_label": "en chasse actuellement",
     "now_text": "HTB Handler (insane) — chaîne certificat-roaming, flags en attente",
     "stats": "2 labs · 32 captures de terminal · EN / FR / AR",
+    "cta_label": "lire le dernier hunt",
     "spoiler": "Avertissement : ces writeups contiennent les solutions complètes, les flags et des credentials de lab. Toutes les cibles sont des plateformes de lab CTF légales.",
     "foot_note": "Captures de terminal rendues avec pyclishot. Site construit à la main, sans framework.",
     "w1_desc": "Un workgroup de deux 2012 R2 standalone où chaque attaque Windows classique est morte par design. Partage inscriptible via Guest, bait SCF, un crack en trois secondes, puis un oracle 8.3 vers une lecture de fichier à l'aveugle.",

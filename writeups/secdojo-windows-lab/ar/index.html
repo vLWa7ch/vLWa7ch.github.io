@@ -21,6 +21,7 @@
   <nav class="navr">
     <a class="navlink" href="/">writeups</a>
     <a class="navlink" href="https://github.com/vLWa7ch" target="_blank" rel="noopener">github</a>
+    <a class="navlink" href="https://www.linkedin.com/in/hamza-el-mourabit-47986934b/" target="_blank" rel="noopener">linkedin</a>
     <nav class="langs" aria-label="language"><a href="/writeups/secdojo-windows-lab/" hreflang="en">EN</a><a href="/writeups/secdojo-windows-lab/fr/" hreflang="fr">FR</a><a class="on" href="/writeups/secdojo-windows-lab/ar/" hreflang="ar">AR</a></nav>
   </nav>
 </header>
@@ -46,9 +47,7 @@
 </section><section id="recon" class="reveal">
 <h2><span class="idx">02</span>ما تقوله المنافذ</h2>
 <p>أفضل 1000 منفذ على الجهازين. tom يتحدث SMB و WinRM و RDP، و marphaloush يضيف IIS 8.5 على المنفذ 80. لا أحدهما يفتح 88 أو 389، فلا KDC ولا LDAP ولا ntds.dit نحلم به. من هنا فصاعدًا كل شيء حسابات محلية وأسرار محلية.</p>
-<figure><img src="/assets/shots/secdojo/02-sweep.png" alt="المسح ثم كشف الخدمات على كل هدف. بناء 9600 لعام 2012 R2، أحدهما بوجه ويب." loading="lazy"><figcaption>المسح ثم كشف الخدمات على كل هدف. بناء 9600 لعام 2012 R2، أحدهما بوجه ويب.</figcaption></figure>
-<figure><img src="/assets/shots/secdojo/03-nmap-tom.png" alt="المسح ثم كشف الخدمات على كل هدف. بناء 9600 لعام 2012 R2، أحدهما بوجه ويب." loading="lazy"><figcaption>المسح ثم كشف الخدمات على كل هدف. بناء 9600 لعام 2012 R2، أحدهما بوجه ويب.</figcaption></figure>
-<figure><img src="/assets/shots/secdojo/04-nmap-101.png" alt="المسح ثم كشف الخدمات على كل هدف. بناء 9600 لعام 2012 R2، أحدهما بوجه ويب." loading="lazy"><figcaption>المسح ثم كشف الخدمات على كل هدف. بناء 9600 لعام 2012 R2، أحدهما بوجه ويب.</figcaption></figure>
+<div class="figflow"><figure><img src="/assets/shots/secdojo/02-sweep.png" alt="المسح ثم كشف الخدمات على كل هدف. بناء 9600 لعام 2012 R2، أحدهما بوجه ويب." loading="lazy"><figcaption>المسح ثم كشف الخدمات على كل هدف. بناء 9600 لعام 2012 R2، أحدهما بوجه ويب.</figcaption></figure><figure><img src="/assets/shots/secdojo/03-nmap-tom.png" alt="المسح ثم كشف الخدمات على كل هدف. بناء 9600 لعام 2012 R2، أحدهما بوجه ويب." loading="lazy"><figcaption>المسح ثم كشف الخدمات على كل هدف. بناء 9600 لعام 2012 R2، أحدهما بوجه ويب.</figcaption></figure><figure><img src="/assets/shots/secdojo/04-nmap-101.png" alt="المسح ثم كشف الخدمات على كل هدف. بناء 9600 لعام 2012 R2، أحدهما بوجه ويب." loading="lazy"><figcaption>المسح ثم كشف الخدمات على كل هدف. بناء 9600 لعام 2012 R2، أحدهما بوجه ويب.</figcaption></figure></div>
 </section><section id="smb" class="reveal">
 <h2><span class="idx">03</span>المصافحة التي حسمت كل شيء</h2>
 <p>netexec باسم مستخدم فارغ هو أسرع اختبار شخصية لجهاز Windows. tom: الجلسات الفارغة مسموحة، و Guest مفعّل، والتوقيع معطّل، و SMBv1 حاضر. marphaloush: الرفض المطلق للمجهول و Guest معطّل.</p>
@@ -58,8 +57,7 @@
 <h2><span class="idx">04</span>Guest يستطيع الكتابة</h2>
 <p>ثلاثة مشاركات مخصّصة على tom‏: compta و deepwin و orga، كلها READ,WRITE لجلسة guest. الباقي هو مجموعة admin و IPC القياسية. حين تستطيع جلسة مجهولة إسقاط ملفات في مشاركة تجولها مهمة مجدولة بصلاحية Administrator، فهجوم SCF على الطاولة سلفًا.</p>
 <p>احتوى المشارك أيضًا ملف file_backup.zip وبداخله file.scf يشير إلى IP ميت، مع ملفات طُعم من جلسة سابقة. الملف المضغوط هو عمليًا المختبر يعرض عليك الهجوم الذي يريده. الآلية لا تصبح مرئية إلا بصلاحية admin: مهمة اسمها pocSMB تعمل كل 60 ثانية بصفة Administrator وتحلّل كل ‎.scf في ‎C:\compta وتقرأ IconFile ثلاث مرات متتالية. محاكاة أمينة لمستخدم يفتح مجلدًا مشتركًا.</p>
-<figure><img src="/assets/shots/secdojo/06-nxc-shares.png" alt="أعلى: المشاركات كما تراها جلسة guest. أسفل: الغنيمة التي تشرح آلية المختبر." loading="lazy"><figcaption>أعلى: المشاركات كما تراها جلسة guest. أسفل: الغنيمة التي تشرح آلية المختبر.</figcaption></figure>
-<figure><img src="/assets/shots/secdojo/07-smbclient-loot.png" alt="أعلى: المشاركات كما تراها جلسة guest. أسفل: الغنيمة التي تشرح آلية المختبر." loading="lazy"><figcaption>أعلى: المشاركات كما تراها جلسة guest. أسفل: الغنيمة التي تشرح آلية المختبر.</figcaption></figure>
+<div class="figflow"><figure><img src="/assets/shots/secdojo/06-nxc-shares.png" alt="أعلى: المشاركات كما تراها جلسة guest. أسفل: الغنيمة التي تشرح آلية المختبر." loading="lazy"><figcaption>أعلى: المشاركات كما تراها جلسة guest. أسفل: الغنيمة التي تشرح آلية المختبر.</figcaption></figure><figure><img src="/assets/shots/secdojo/07-smbclient-loot.png" alt="أعلى: المشاركات كما تراها جلسة guest. أسفل: الغنيمة التي تشرح آلية المختبر." loading="lazy"><figcaption>أعلى: المشاركات كما تراها جلسة guest. أسفل: الغنيمة التي تشرح آلية المختبر.</figcaption></figure></div>
 </section><section id="bait" class="reveal">
 <h2><span class="idx">05</span>الطُعم، بايتًا بايت</h2>
 <p>ملف SCF يتطلّب بايتات دقيقة: نهايات أسطر CRLF ومسار UNC بشرطة مائلة خلفية اثنتين بالضبط. محاولتي الأولى وضعت أربعًا في الملف لأن printf يبتلع نصف ما تكتب. مسار UNC بأربع شرطات غير صالح ولا يوثّق Windows ضده أبدًا، ونمط الفشل صمت تام.</p>
@@ -86,8 +84,7 @@ john --wordlist=/usr/share/wordlists/rockyou.txt --format=netntlmv2 h.txt">sudo 
   | grep -oP &#x27;Hash\s+:\s+\K.*&#x27; \
   | sort -u &gt; h.txt
 john --wordlist=/usr/share/wordlists/rockyou.txt --format=netntlmv2 h.txt</pre>
-<figure><img src="/assets/shots/secdojo/10-hash-extract.png" alt="يسار: خطّ أنابيب الاستخراج. يمين: النتيجة." loading="lazy"><figcaption>يسار: خطّ أنابيب الاستخراج. يمين: النتيجة.</figcaption></figure>
-<figure><img src="/assets/shots/secdojo/11-john.png" alt="يسار: خطّ أنابيب الاستخراج. يمين: النتيجة." loading="lazy"><figcaption>يسار: خطّ أنابيب الاستخراج. يمين: النتيجة.</figcaption></figure>
+<div class="figflow"><figure><img src="/assets/shots/secdojo/10-hash-extract.png" alt="يسار: خطّ أنابيب الاستخراج. يمين: النتيجة." loading="lazy"><figcaption>يسار: خطّ أنابيب الاستخراج. يمين: النتيجة.</figcaption></figure><figure><img src="/assets/shots/secdojo/11-john.png" alt="يسار: خطّ أنابيب الاستخراج. يمين: النتيجة." loading="lazy"><figcaption>يسار: خطّ أنابيب الاستخراج. يمين: النتيجة.</figcaption></figure></div>
 <div class="box note"><div class="bt">ثلاث ثوانٍ</div><p>‏P@ssw0rd. مهما علّمك هذا المختبر عن السلاسل والأوراكل، فأول حجر الدومينو مشكلة سياسة كلمات مرور. وهو كذلك تقريبًا دائمًا.</p></div>
 </section><section id="flag1" class="reveal">
 <h2><span class="idx">08</span>‏WinRM و Pwn3d! والـ flag الأول</h2>
@@ -118,8 +115,7 @@ john --wordlist=/usr/share/wordlists/rockyou.txt --format=netntlmv2 h.txt</pre>
 <p>ينتمي files.aspx و download.aspx إلى تطبيق صغير عنوانه Marpha. صيغة WebForms، فيحمل كل POST كلًّا من __VIEWSTATE و __VIEWSTATEGENERATOR و __EVENTVALIDATION، تُستخرج طازجة من GET في كل مرة. حقل الإدخال اسم ملف، والخلفية تمرّره إلى File.ReadAllLines دون أي مرشّح.</p>
 <p>رسائل الخطأ هي الخريطة. يجيب ‎&#x27;..\web.config&#x27; بـ «Could not find file &#x27;c:\windows\system32\web.config&#x27;»، فيمنحك cwd العملية (system32) وحقيقة أن traversal غير ممنوع إطلاقًا. المسارات النسبية تصعد والمطلقة تعمل، و proof.txt على سطح المكتب على بُعد POST واحد.</p>
 <pre class="cmd" data-cmd="python3 read.py download.aspx &#x27;C:\Users\Administrator\Desktop\proof.txt&#x27;">python3 read.py download.aspx &#x27;C:\Users\Administrator\Desktop\proof.txt&#x27;</pre>
-<figure><img src="/assets/shots/secdojo/16-aspx-discovery.png" alt="يسار: الأسماء الطويلة ‎.aspx تجيب 200 حيث يفشل ‎.asp بـ 404. يمين: الدليل الثاني، مطبوع بعد ‎&lt;/html&gt;." loading="lazy"><figcaption>يسار: الأسماء الطويلة ‎.aspx تجيب 200 حيث يفشل ‎.asp بـ 404. يمين: الدليل الثاني، مطبوع بعد ‎&lt;/html&gt;.</figcaption></figure>
-<figure><img src="/assets/shots/secdojo/17-lfi-flag2.png" alt="يسار: الأسماء الطويلة ‎.aspx تجيب 200 حيث يفشل ‎.asp بـ 404. يمين: الدليل الثاني، مطبوع بعد ‎&lt;/html&gt;." loading="lazy"><figcaption>يسار: الأسماء الطويلة ‎.aspx تجيب 200 حيث يفشل ‎.asp بـ 404. يمين: الدليل الثاني، مطبوع بعد ‎&lt;/html&gt;.</figcaption></figure>
+<div class="figflow"><figure><img src="/assets/shots/secdojo/16-aspx-discovery.png" alt="يسار: الأسماء الطويلة ‎.aspx تجيب 200 حيث يفشل ‎.asp بـ 404. يمين: الدليل الثاني، مطبوع بعد ‎&lt;/html&gt;." loading="lazy"><figcaption>يسار: الأسماء الطويلة ‎.aspx تجيب 200 حيث يفشل ‎.asp بـ 404. يمين: الدليل الثاني، مطبوع بعد ‎&lt;/html&gt;.</figcaption></figure><figure><img src="/assets/shots/secdojo/17-lfi-flag2.png" alt="يسار: الأسماء الطويلة ‎.aspx تجيب 200 حيث يفشل ‎.asp بـ 404. يمين: الدليل الثاني، مطبوع بعد ‎&lt;/html&gt;." loading="lazy"><figcaption>يسار: الأسماء الطويلة ‎.aspx تجيب 200 حيث يفشل ‎.asp بـ 404. يمين: الدليل الثاني، مطبوع بعد ‎&lt;/html&gt;.</figcaption></figure></div>
 <div class="flagbox"><div class="lab">FLAG</div><div class="val">flag_019127a3_3926_4894_bfbb_ac36f494ff5b</div></div>
 <div class="box warn"><div class="bt">الـ flag ليس في النموذج</div><p>محتوى الملف يكتبه Response.Write نهائي بعد وسم إغلاق ‎&lt;/html&gt;، لا داخل كتلة النموذج. إن حلّلت النموذج وحده فستقرّر أن التطبيق مكسور وتتجاوزه. كدت أفعل.</p></div>
 </section><section id="deadends" class="reveal">

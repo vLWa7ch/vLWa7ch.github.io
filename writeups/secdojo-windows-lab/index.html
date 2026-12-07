@@ -21,6 +21,7 @@
   <nav class="navr">
     <a class="navlink" href="/">writeups</a>
     <a class="navlink" href="https://github.com/vLWa7ch" target="_blank" rel="noopener">github</a>
+    <a class="navlink" href="https://www.linkedin.com/in/hamza-el-mourabit-47986934b/" target="_blank" rel="noopener">linkedin</a>
     <nav class="langs" aria-label="language"><a class="on" href="/writeups/secdojo-windows-lab/" hreflang="en">EN</a><a href="/writeups/secdojo-windows-lab/fr/" hreflang="fr">FR</a><a href="/writeups/secdojo-windows-lab/ar/" hreflang="ar">AR</a></nav>
   </nav>
 </header>
@@ -46,9 +47,7 @@
 </section><section id="recon" class="reveal">
 <h2><span class="idx">02</span>What the ports say</h2>
 <p>Top-1000 on both boxes. tom speaks SMB, WinRM and RDP. marphaloush adds IIS 8.5 on port 80. Neither exposes 88 or 389, so no KDC, no LDAP, and no ntds.dit to dream about. From here on, everything is local accounts and local secrets.</p>
-<figure><img src="/assets/shots/secdojo/02-sweep.png" alt="Sweep, then service detection on each target. Two 2012 R2 build 9600, one with a web face." loading="lazy"><figcaption>Sweep, then service detection on each target. Two 2012 R2 build 9600, one with a web face.</figcaption></figure>
-<figure><img src="/assets/shots/secdojo/03-nmap-tom.png" alt="Sweep, then service detection on each target. Two 2012 R2 build 9600, one with a web face." loading="lazy"><figcaption>Sweep, then service detection on each target. Two 2012 R2 build 9600, one with a web face.</figcaption></figure>
-<figure><img src="/assets/shots/secdojo/04-nmap-101.png" alt="Sweep, then service detection on each target. Two 2012 R2 build 9600, one with a web face." loading="lazy"><figcaption>Sweep, then service detection on each target. Two 2012 R2 build 9600, one with a web face.</figcaption></figure>
+<div class="figflow"><figure><img src="/assets/shots/secdojo/02-sweep.png" alt="Sweep, then service detection on each target. Two 2012 R2 build 9600, one with a web face." loading="lazy"><figcaption>Sweep, then service detection on each target. Two 2012 R2 build 9600, one with a web face.</figcaption></figure><figure><img src="/assets/shots/secdojo/03-nmap-tom.png" alt="Sweep, then service detection on each target. Two 2012 R2 build 9600, one with a web face." loading="lazy"><figcaption>Sweep, then service detection on each target. Two 2012 R2 build 9600, one with a web face.</figcaption></figure><figure><img src="/assets/shots/secdojo/04-nmap-101.png" alt="Sweep, then service detection on each target. Two 2012 R2 build 9600, one with a web face." loading="lazy"><figcaption>Sweep, then service detection on each target. Two 2012 R2 build 9600, one with a web face.</figcaption></figure></div>
 </section><section id="smb" class="reveal">
 <h2><span class="idx">03</span>The handshake that decided everything</h2>
 <p>netexec with an empty username is the fastest personality test for a Windows box. tom: null sessions allowed, Guest enabled, signing off, SMBv1 on. marphaloush: anonymous refused outright, Guest disabled.</p>
@@ -58,8 +57,7 @@
 <h2><span class="idx">04</span>Guest can write</h2>
 <p>Three custom shares on tom: compta, deepwin, orga, all READ,WRITE for the guest session. The rest is the standard admin and IPC set. When an anonymous session can drop files into a share that a scheduled task crawls as Administrator, the SCF attack is already on the table.</p>
 <p>The share also held a file_backup.zip with a file.scf inside pointing at a dead IP, plus bait files left by a previous session. The zip is effectively the lab showing you the attack it wants. The mechanism only becomes visible with admin access: a task named pocSMB runs every 60 seconds as Administrator, parses every .scf in C:\compta, and reads the IconFile UNC three times in a row. A faithful simulation of a user opening a shared folder.</p>
-<figure><img src="/assets/shots/secdojo/06-nxc-shares.png" alt="Top: the shares a guest session sees. Bottom: the loot that explains the lab&#x27;s mechanics." loading="lazy"><figcaption>Top: the shares a guest session sees. Bottom: the loot that explains the lab&#x27;s mechanics.</figcaption></figure>
-<figure><img src="/assets/shots/secdojo/07-smbclient-loot.png" alt="Top: the shares a guest session sees. Bottom: the loot that explains the lab&#x27;s mechanics." loading="lazy"><figcaption>Top: the shares a guest session sees. Bottom: the loot that explains the lab&#x27;s mechanics.</figcaption></figure>
+<div class="figflow"><figure><img src="/assets/shots/secdojo/06-nxc-shares.png" alt="Top: the shares a guest session sees. Bottom: the loot that explains the lab&#x27;s mechanics." loading="lazy"><figcaption>Top: the shares a guest session sees. Bottom: the loot that explains the lab&#x27;s mechanics.</figcaption></figure><figure><img src="/assets/shots/secdojo/07-smbclient-loot.png" alt="Top: the shares a guest session sees. Bottom: the loot that explains the lab&#x27;s mechanics." loading="lazy"><figcaption>Top: the shares a guest session sees. Bottom: the loot that explains the lab&#x27;s mechanics.</figcaption></figure></div>
 </section><section id="bait" class="reveal">
 <h2><span class="idx">05</span>The bait, byte by byte</h2>
 <p>An SCF file needs exact bytes: CRLF line endings and a UNC path with exactly two backslashes. My first attempt put four backslashes in the file, because printf eats half of what you type. A UNC path with four backslashes is invalid and Windows never authenticates against it, and the failure mode is total silence.</p>
@@ -86,8 +84,7 @@ john --wordlist=/usr/share/wordlists/rockyou.txt --format=netntlmv2 h.txt">sudo 
   | grep -oP &#x27;Hash\s+:\s+\K.*&#x27; \
   | sort -u &gt; h.txt
 john --wordlist=/usr/share/wordlists/rockyou.txt --format=netntlmv2 h.txt</pre>
-<figure><img src="/assets/shots/secdojo/10-hash-extract.png" alt="Left: the extraction pipeline. Right: the result." loading="lazy"><figcaption>Left: the extraction pipeline. Right: the result.</figcaption></figure>
-<figure><img src="/assets/shots/secdojo/11-john.png" alt="Left: the extraction pipeline. Right: the result." loading="lazy"><figcaption>Left: the extraction pipeline. Right: the result.</figcaption></figure>
+<div class="figflow"><figure><img src="/assets/shots/secdojo/10-hash-extract.png" alt="Left: the extraction pipeline. Right: the result." loading="lazy"><figcaption>Left: the extraction pipeline. Right: the result.</figcaption></figure><figure><img src="/assets/shots/secdojo/11-john.png" alt="Left: the extraction pipeline. Right: the result." loading="lazy"><figcaption>Left: the extraction pipeline. Right: the result.</figcaption></figure></div>
 <div class="box note"><div class="bt">Three seconds</div><p>P@ssw0rd. Whatever else this lab teaches about chains and oracles, the first domino is a password policy problem. It usually is.</p></div>
 </section><section id="flag1" class="reveal">
 <h2><span class="idx">08</span>WinRM, Pwn3d!, flag 1</h2>
@@ -118,8 +115,7 @@ john --wordlist=/usr/share/wordlists/rockyou.txt --format=netntlmv2 h.txt</pre>
 <p>files.aspx and download.aspx belong to a small app titled Marpha. WebForms, so every POST carries __VIEWSTATE, __VIEWSTATEGENERATOR and __EVENTVALIDATION, scraped fresh from the GET each time. The input field is a filename, and the backend passes it to File.ReadAllLines without a filter in sight.</p>
 <p>The error messages are the map. &#x27;..\web.config&#x27; answers &quot;Could not find file &#x27;c:\windows\system32\web.config&#x27;&quot;, which tells you the process cwd is system32 and that traversal is not blocked in any way. Relative paths climb, absolute paths work, and the Desktop proof.txt is one POST away.</p>
 <pre class="cmd" data-cmd="python3 read.py download.aspx &#x27;C:\Users\Administrator\Desktop\proof.txt&#x27;">python3 read.py download.aspx &#x27;C:\Users\Administrator\Desktop\proof.txt&#x27;</pre>
-<figure><img src="/assets/shots/secdojo/16-aspx-discovery.png" alt="Left: the .aspx long names answer 200 where .asp 404s. Right: the second proof, printed after &lt;/html&gt;." loading="lazy"><figcaption>Left: the .aspx long names answer 200 where .asp 404s. Right: the second proof, printed after &lt;/html&gt;.</figcaption></figure>
-<figure><img src="/assets/shots/secdojo/17-lfi-flag2.png" alt="Left: the .aspx long names answer 200 where .asp 404s. Right: the second proof, printed after &lt;/html&gt;." loading="lazy"><figcaption>Left: the .aspx long names answer 200 where .asp 404s. Right: the second proof, printed after &lt;/html&gt;.</figcaption></figure>
+<div class="figflow"><figure><img src="/assets/shots/secdojo/16-aspx-discovery.png" alt="Left: the .aspx long names answer 200 where .asp 404s. Right: the second proof, printed after &lt;/html&gt;." loading="lazy"><figcaption>Left: the .aspx long names answer 200 where .asp 404s. Right: the second proof, printed after &lt;/html&gt;.</figcaption></figure><figure><img src="/assets/shots/secdojo/17-lfi-flag2.png" alt="Left: the .aspx long names answer 200 where .asp 404s. Right: the second proof, printed after &lt;/html&gt;." loading="lazy"><figcaption>Left: the .aspx long names answer 200 where .asp 404s. Right: the second proof, printed after &lt;/html&gt;.</figcaption></figure></div>
 <div class="flagbox"><div class="lab">FLAG</div><div class="val">flag_019127a3_3926_4894_bfbb_ac36f494ff5b</div></div>
 <div class="box warn"><div class="bt">The flag is not in the form</div><p>The file content is written by a final Response.Write, after the closing &lt;/html&gt; tag, not inside the form block. If you parse only the form you will decide the app is broken and move on. I nearly did.</p></div>
 </section><section id="deadends" class="reveal">

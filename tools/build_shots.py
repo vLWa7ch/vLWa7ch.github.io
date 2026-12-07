@@ -27,14 +27,11 @@ def trim(path, keep_head=None, keep_tail=None, drop=None):
 
 def shot(outdir, name, title, pairs, highlight=None):
     out = str(outdir / name)
-    args = [PY, "-o", out, "-t", title]
-    if highlight:
-        args += ["--highlight", highlight]
-    for cmd, f in pairs:
-        args += [cmd, "@" + f]
-    r = subprocess.run(args, capture_output=True, text=True, timeout=120)
+    import render_shot
+    data = [(cmd, open(f, encoding="utf-8").read()) for cmd, f in pairs]
+    render_shot.render(out, data)
     ok = os.path.exists(out)
-    print(("OK  " if ok else "FAIL") + f" {name} " + (r.stdout.strip() or r.stderr.strip())[:80])
+    print(("OK  " if ok else "FAIL") + f" {name}")
     return ok
 
 results = []

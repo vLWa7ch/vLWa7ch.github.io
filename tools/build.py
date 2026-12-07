@@ -146,6 +146,15 @@ ul.def li{margin:7px 0}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(61,220,132,.45)}70%{box-shadow:0 0 0 7px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
 .now .nl{font-family:var(--mono);font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.12em}
 .statsline{margin:12px 0 0;font-family:var(--mono);font-size:11.5px;color:var(--faint)}
+.cta{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;font-weight:700;color:#0a0a0c;background:var(--red);border-radius:999px;padding:11px 22px;margin-top:28px;transition:transform .25s cubic-bezier(.2,.7,.3,1),box-shadow .25s}
+.cta:hover{transform:translateY(-2px);box-shadow:0 8px 26px -8px rgba(255,59,71,.5);color:#0a0a0c}
+.cta .ar{transition:transform .25s cubic-bezier(.2,.7,.3,1)}
+.cta:hover .ar{transform:translateX(4px)}
+[dir="rtl"] .cta .ar{transform:scaleX(-1)}
+[dir="rtl"] .cta:hover .ar{transform:scaleX(-1) translateX(4px)}
+.figflow{margin:22px 0 28px}
+.figflow figure{margin:0}
+.figflow figure+figure{margin-top:12px}
 html.jfx .reveal.pre{opacity:0;transform:translateY(26px) scale(.985);filter:blur(7px)}
 html.jfx .reveal.pre.in{opacity:1;transform:none;filter:blur(0);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1),filter .6s ease}
 html.jfx .term .ln{opacity:0}
@@ -331,6 +340,7 @@ def topbar(cur, base, home_link="/"):
   <nav class="navr">
     <a class="navlink" href="/">writeups</a>
     <a class="navlink" href="https://github.com/vLWa7ch" target="_blank" rel="noopener">github</a>
+    <a class="navlink" href="https://www.linkedin.com/in/hamza-el-mourabit-47986934b/" target="_blank" rel="noopener">linkedin</a>
     {lang_tabs(cur, base)}
   </nav>
 </header>
@@ -385,6 +395,7 @@ def build_home(lang):
   <div class="term heroin d2" id="term">{term_lines}</div>
   <p class="now heroin d3"><span class="dot"></span><span class="nl">{e(m["now_label"])}:</span> {e(m["now_text"])}</p>
   <p class="statsline heroin d4">{e(m["stats"])}</p>
+  <a class="cta heroin d4" href="/writeups/htb-handler/{lang_of(lang)}">{e(m["cta_label"])} <span class="ar">→</span></a>
   <p class="spoiler heroin d4">{e(m["spoiler"])}</p>
 </div>
 <div class="marq" aria-hidden="true"><div class="marqin">{marq}</div></div>
@@ -431,9 +442,14 @@ def build_article(w, lang):
             caps = s.get("cap")
             if isinstance(caps, str):
                 caps = [caps] * len(s["img"])
-            for img, cap in zip(s["img"], caps):
-                parts.append(f'<figure><img src="/assets/shots/{w["shots"]}/{img}" alt="{e(cap)}" loading="lazy">'
-                             f"<figcaption>{e(cap)}</figcaption></figure>")
+            figs = "".join(
+                f'<figure><img src="/assets/shots/{w["shots"]}/{img}" alt="{e(cap)}" loading="lazy">'
+                f"<figcaption>{e(cap)}</figcaption></figure>"
+                for img, cap in zip(s["img"], caps))
+            if len(s["img"]) > 1:
+                parts.append(f'<div class="figflow">{figs}</div>')
+            else:
+                parts.append(figs)
         if s.get("flag"):
             parts.append(f'<div class="flagbox"><div class="lab">FLAG</div><div class="val">{e(s["flag"])}</div></div>')
         if s.get("box"):
@@ -530,25 +546,14 @@ Personal writeups of legal CTF lab hunts — Active Directory, Windows, web.
 Live at **https://vlwa7ch.github.io**.
 
 By **Hamza El Mourabit** — offensive security engineering student, hunting as *lwa7ch*.
-
-## Structure
-
-- `/` — English home. `/fr/` and `/ar/` are the French and Arabic homes
-  (Arabic is RTL). The language tabs in the top bar switch between them.
-- `/writeups/<slug>/` — English writeup; `/writeups/<slug>/fr/` and
-  `/writeups/<slug>/ar/` are the translations. Clean URLs, no extensions.
-- `assets/shots/` — 32 terminal captures generated with
-  [pyclishot](https://github.com/mpgn/pyclishot) from the real command
-  outputs saved during the hunts, recolored to the dark-red theme.
-- `assets/style.css` — the whole design, motion included: typed terminal
-  intro, scroll reveals, reading progress bar, TOC scrollspy, image
-  fade-ins. No framework, no build step, a few lines of vanilla JS.
+GitHub: https://github.com/vLWa7ch
+LinkedIn: https://www.linkedin.com/in/hamza-el-mourabit-47986934b/
 
 ## Writeups
 
-- **SecDojo Windows lab** (Medium, 2/2 flags) — a workgroup of two 2012 R2
-  boxes where every classic Windows attack is dead by design: SCF bait →
-  NetNTLMv2 → WinRM, then an IIS 8.3 oracle into a blind file read.
+- **SecDojo Windows lab** (Medium) — a workgroup of two 2012 R2 boxes where every
+  classic Windows attack is dead by design: SCF bait → NetNTLMv2 → WinRM, then
+  an IIS 8.3 oracle into a blind file read.
 - **HTB Handler** (Insane) — a hardened domain with zero graph edges, where
   the intended chain runs through credential roaming: w.zhang's DPAPI-sealed
   client certificate, the certificate-gated webmail, and the
@@ -559,15 +564,17 @@ By **Hamza El Mourabit** — offensive security engineering student, hunting as 
 1. Edit `tools/content_{en,fr,ar}.py`, then run `python3 tools/build.py`
    (outputs the static pages into this repo).
 2. Drop terminal captures in `assets/shots/<slug>/`:
-   `pyclishot -o shot.png "command" @saved-output.txt`, then run
-   `tools/recolor.py` for the dark-red backdrop.
+   `tools/render_shot.py` renders them as clean code blocks from
+   (command, output) pairs.
 3. Commit to `main` — GitHub Pages redeploys automatically.
 
 ## Notes
 
 All targets were legal, ephemeral CTF lab platforms. Flags and lab
 credentials are published intentionally, as is standard for writeups,
-except where deliberately redacted. Site built by hand.
+except where deliberately redacted. Site built by hand: HTML, CSS and a
+few lines of vanilla JS — typed terminal intro, decode title, scroll
+reveals, reading progress, TOC scrollspy. No framework, no build step.
 """
 (SITE / "README.md").write_text(README, encoding="utf-8")
 manifest.append("README.md")
