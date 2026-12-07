@@ -26,13 +26,14 @@
 </header>
 
 <div class="hero wrap">
-  <p class="kicker"><span class="k">❯</span> حمزة المرابط — طالب هندسة أمن هجومي</p>
-  <h1 class="big">writeups لمختبرات AD<span class="red">_</span></h1>
-  <div class="term" id="term"><div class="ln"><span class="p">❯</span><span class="c">lwa7ch@kali:~$ whoami</span></div><div class="ln"><span class="p"> </span><span class="c">باحث أمن هجومي. أصطاد مختبرات AD وأنشر كل شيء:</span></div><div class="ln"><span class="p"> </span><span class="c">مخرجات أوامر حقيقية، وتوقيتات، وطرقًا مسدودة،</span></div><div class="ln"><span class="p"> </span><span class="c">والبايتات الدقيقة التي أشعلت كل سلسلة.</span></div><div class="ln"><span class="p">❯</span><span class="c">lwa7ch@kali:~$ ls writeups/</span></div></div>
-  <p class="now"><span class="dot"></span><span class="nl">أصطاد حاليًا:</span> ‏HTB Handler ‏(insane)‏ — سلسلة شهادة الـ roaming، والـ flags معلّقة</p>
-  <p class="statsline">مختبران · 32 لقطة طرفية · EN / FR / AR</p>
-  <p class="spoiler">تنبيه: هذه الـ writeups تحتوي الحلول الكاملة والـ flags واعتمادات المختبرات. كل الأهداف منصّات مختبرات CTF قانونية.</p>
+  <p class="kicker heroin"><span class="k">❯</span> حمزة المرابط — طالب هندسة أمن هجومي</p>
+  <h1 class="big heroin d1" id="hero-h1">writeups لمختبرات AD<span class="red">_</span></h1>
+  <div class="term heroin d2" id="term"><div class="ln"><span class="p">❯</span><span class="c">lwa7ch@kali:~$ whoami</span></div><div class="ln"><span class="p"> </span><span class="c">باحث أمن هجومي. أصطاد مختبرات AD وأنشر كل شيء:</span></div><div class="ln"><span class="p"> </span><span class="c">مخرجات أوامر حقيقية، وتوقيتات، وطرقًا مسدودة،</span></div><div class="ln"><span class="p"> </span><span class="c">والبايتات الدقيقة التي أشعلت كل سلسلة.</span></div><div class="ln"><span class="p">❯</span><span class="c">lwa7ch@kali:~$ ls writeups/<span class="tcaret"></span></span></div></div>
+  <p class="now heroin d3"><span class="dot"></span><span class="nl">أصطاد حاليًا:</span> ‏HTB Handler ‏(insane)‏ — سلسلة شهادة الـ roaming، والـ flags معلّقة</p>
+  <p class="statsline heroin d4">مختبران · 32 لقطة طرفية · EN / FR / AR</p>
+  <p class="spoiler heroin d4">تنبيه: هذه الـ writeups تحتوي الحلول الكاملة والـ flags واعتمادات المختبرات. كل الأهداف منصّات مختبرات CTF قانونية.</p>
 </div>
+<div class="marq" aria-hidden="true"><div class="marqin"><span>SMB null sessions</span><b>✦</b><span>SCF baits</span><b>✦</b><span>NetNTLMv2</span><b>✦</b><span>Responder</span><b>✦</b><span>IIS 8.3 oracles</span><b>✦</b><span>LFI</span><b>✦</b><span>DPAPI</span><b>✦</b><span>credential roaming</span><b>✦</b><span>AD CS</span><b>✦</b><span>Kerberoast</span><b>✦</b><span>BloodHound</span><b>✦</b><span>secretsdump</span><b>✦</b><span>WinRM</span><b>✦</b><span>smartcard logon</span><b>✦</b><span>SMB null sessions</span><b>✦</b><span>SCF baits</span><b>✦</b><span>NetNTLMv2</span><b>✦</b><span>Responder</span><b>✦</b><span>IIS 8.3 oracles</span><b>✦</b><span>LFI</span><b>✦</b><span>DPAPI</span><b>✦</b><span>credential roaming</span><b>✦</b><span>AD CS</span><b>✦</b><span>Kerberoast</span><b>✦</b><span>BloodHound</span><b>✦</b><span>secretsdump</span><b>✦</b><span>WinRM</span><b>✦</b><span>smartcard logon</span><b>✦</b></div></div>
 <div class="wrap">
   <p class="listhead">writeups</p>
   
@@ -127,6 +128,40 @@ document.documentElement.classList.add('jfx');
     });
   }, {rootMargin: '-12% 0px -72% 0px'});
   secs.forEach(function(s){ io.observe(s); });
+})();
+(function(){ // decode/scramble the hero title
+  var h = document.getElementById('hero-h1');
+  if (!h) return;
+  var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var caret = h.querySelector('.red');
+  var target = h.textContent.replace(/_$/, '');
+  if (rm || !target) return;
+  var glyphs = '#@$%&*+=<>/[]{}—';
+  var q = [], frame = 0;
+  for (var i = 0; i < target.length; i++) {
+    var start = Math.floor(Math.random() * 18);
+    var end = start + Math.floor(Math.random() * 18) + 12;
+    q.push({ start: frame + start, end: frame + end, ch: target[i] });
+  }
+  h.textContent = '';
+  var out = document.createElement('span');
+  h.appendChild(out);
+  var iv = setInterval(function() {
+    var txt = '', complete = 0;
+    for (var i = 0; i < q.length; i++) {
+      var it = q[i];
+      if (frame >= it.end) { txt += it.ch; complete++; }
+      else if (frame >= it.start) { txt += (it.ch === ' ') ? ' ' : glyphs.charAt(Math.floor(Math.random() * glyphs.length)); }
+      else { txt += ' '; }
+    }
+    out.textContent = txt;
+    frame += 1.4;
+    if (complete === q.length) {
+      clearInterval(iv);
+      out.textContent = target;
+      if (caret) h.appendChild(caret);
+    }
+  }, 32);
 })();
 (function(){ // figure fade-in on load
   document.querySelectorAll('figure img').forEach(function(im){
