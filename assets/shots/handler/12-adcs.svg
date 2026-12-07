@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="498" viewBox="0 0 940 498" font-family="'DejaVu Sans Mono',monospace">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#05070b"/><stop offset="1" stop-color="#120b24"/></linearGradient>
+</defs>
+<rect width="940" height="498" fill="url(#bg)"/>
+<g fill="none" stroke="#8957e5" stroke-width="2">
+<rect x="53" y="63" width="834" height="392" rx="3" stroke-opacity="0.207"/>
+<rect x="51" y="61" width="838" height="396" rx="5" stroke-opacity="0.194"/>
+<rect x="49" y="59" width="842" height="400" rx="7" stroke-opacity="0.179"/>
+<rect x="47" y="57" width="846" height="404" rx="9" stroke-opacity="0.164"/>
+<rect x="45" y="55" width="850" height="408" rx="11" stroke-opacity="0.148"/>
+<rect x="43" y="53" width="854" height="412" rx="13" stroke-opacity="0.132"/>
+<rect x="41" y="51" width="858" height="416" rx="15" stroke-opacity="0.116"/>
+<rect x="39" y="49" width="862" height="420" rx="17" stroke-opacity="0.101"/>
+<rect x="37" y="47" width="866" height="424" rx="19" stroke-opacity="0.086"/>
+<rect x="35" y="45" width="870" height="428" rx="21" stroke-opacity="0.073"/>
+<rect x="33" y="43" width="874" height="432" rx="23" stroke-opacity="0.060"/>
+<rect x="31" y="41" width="878" height="436" rx="25" stroke-opacity="0.049"/>
+<rect x="29" y="39" width="882" height="440" rx="27" stroke-opacity="0.040"/>
+<rect x="27" y="37" width="886" height="444" rx="29" stroke-opacity="0.031"/>
+<rect x="25" y="35" width="890" height="448" rx="31" stroke-opacity="0.024"/>
+<rect x="23" y="33" width="894" height="452" rx="33" stroke-opacity="0.019"/>
+<rect x="21" y="31" width="898" height="456" rx="35" stroke-opacity="0.014"/>
+<rect x="19" y="29" width="902" height="460" rx="37" stroke-opacity="0.010"/>
+<rect x="17" y="27" width="906" height="464" rx="39" stroke-opacity="0.008"/>
+<rect x="15" y="25" width="910" height="468" rx="41" stroke-opacity="0.005"/>
+<rect x="13" y="23" width="914" height="472" rx="43" stroke-opacity="0.004"/>
+<rect x="11" y="21" width="918" height="476" rx="45" stroke-opacity="0.003"/>
+<rect x="9" y="19" width="922" height="480" rx="47" stroke-opacity="0.002"/>
+</g>
+<rect x="44" y="44" width="852" height="410" rx="12" fill="#0d1117"/>
+<path d="M44,84v-28a12,12 0 0 1 12,-12h828a12,12 0 0 1 12,12v28z" fill="#161b22"/>
+<line x1="44" y1="84" x2="896" y2="84" stroke="#21262d"/>
+<rect x="44" y="44" width="852" height="410" rx="12" fill="none" stroke="#30363d" stroke-width="1"/>
+<circle cx="66" cy="64.0" r="6" fill="#f85149"/>
+<circle cx="86" cy="64.0" r="6" fill="#e3b341"/>
+<circle cx="106" cy="64.0" r="6" fill="#56d364"/>
+<text x="134" y="68.5" font-size="12.5" fill="#8b949e">kali @ htb-handler</text>
+<text x="74" y="122" font-size="14" xml:space="preserve"><tspan fill="#56d364" font-weight="bold">❯ </tspan><tspan fill="#e6edf3" font-weight="bold">certipy-ad find -k -no-pass -dc-host dc01.htb-airways.htb -stdout | grep -A2 &#x27;Template Name&#x27;</tspan></text>
+<text x="74" y="144" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">[*] Finding certificate templates</tspan></text>
+<text x="74" y="166" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">[*] 35 certificate templates</tspan></text>
+<text x="74" y="210" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">Template Name      : HTBA-SmartcardLogon</tspan></text>
+<text x="74" y="232" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  EKU               : Smartcard Logon, Client Authentication</tspan></text>
+<text x="74" y="254" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  Enrollment Rights : HTB-AIRWAYS.HTB\w.zhang.adm ONLY  (→ the escalation target)</tspan></text>
+<text x="74" y="276" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  Exportable, NoSecurityExtension</tspan></text>
+<text x="74" y="320" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">Template Name      : Webmail-ClientAuth</tspan></text>
+<text x="74" y="342" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  EKU               : Client Authentication  (ESS SUPPLIED = True)</tspan></text>
+<text x="74" y="364" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  Enrollment Rights : Domain Admins ONLY</tspan></text>
+<text x="74" y="408" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">Template Name      : User</tspan></text>
+<text x="74" y="430" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  Enrollment Rights : Domain Users — but EFS-only EKU (no auth value)</tspan></text>
+</svg>

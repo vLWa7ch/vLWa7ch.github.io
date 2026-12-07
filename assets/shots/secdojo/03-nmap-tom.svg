@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="520" viewBox="0 0 940 520" font-family="'DejaVu Sans Mono',monospace">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#05070b"/><stop offset="1" stop-color="#120b24"/></linearGradient>
+</defs>
+<rect width="940" height="520" fill="url(#bg)"/>
+<g fill="none" stroke="#8957e5" stroke-width="2">
+<rect x="53" y="63" width="834" height="414" rx="3" stroke-opacity="0.207"/>
+<rect x="51" y="61" width="838" height="418" rx="5" stroke-opacity="0.194"/>
+<rect x="49" y="59" width="842" height="422" rx="7" stroke-opacity="0.179"/>
+<rect x="47" y="57" width="846" height="426" rx="9" stroke-opacity="0.164"/>
+<rect x="45" y="55" width="850" height="430" rx="11" stroke-opacity="0.148"/>
+<rect x="43" y="53" width="854" height="434" rx="13" stroke-opacity="0.132"/>
+<rect x="41" y="51" width="858" height="438" rx="15" stroke-opacity="0.116"/>
+<rect x="39" y="49" width="862" height="442" rx="17" stroke-opacity="0.101"/>
+<rect x="37" y="47" width="866" height="446" rx="19" stroke-opacity="0.086"/>
+<rect x="35" y="45" width="870" height="450" rx="21" stroke-opacity="0.073"/>
+<rect x="33" y="43" width="874" height="454" rx="23" stroke-opacity="0.060"/>
+<rect x="31" y="41" width="878" height="458" rx="25" stroke-opacity="0.049"/>
+<rect x="29" y="39" width="882" height="462" rx="27" stroke-opacity="0.040"/>
+<rect x="27" y="37" width="886" height="466" rx="29" stroke-opacity="0.031"/>
+<rect x="25" y="35" width="890" height="470" rx="31" stroke-opacity="0.024"/>
+<rect x="23" y="33" width="894" height="474" rx="33" stroke-opacity="0.019"/>
+<rect x="21" y="31" width="898" height="478" rx="35" stroke-opacity="0.014"/>
+<rect x="19" y="29" width="902" height="482" rx="37" stroke-opacity="0.010"/>
+<rect x="17" y="27" width="906" height="486" rx="39" stroke-opacity="0.008"/>
+<rect x="15" y="25" width="910" height="490" rx="41" stroke-opacity="0.005"/>
+<rect x="13" y="23" width="914" height="494" rx="43" stroke-opacity="0.004"/>
+<rect x="11" y="21" width="918" height="498" rx="45" stroke-opacity="0.003"/>
+<rect x="9" y="19" width="922" height="502" rx="47" stroke-opacity="0.002"/>
+</g>
+<rect x="44" y="44" width="852" height="432" rx="12" fill="#0d1117"/>
+<path d="M44,84v-28a12,12 0 0 1 12,-12h828a12,12 0 0 1 12,12v28z" fill="#161b22"/>
+<line x1="44" y1="84" x2="896" y2="84" stroke="#21262d"/>
+<rect x="44" y="44" width="852" height="432" rx="12" fill="none" stroke="#30363d" stroke-width="1"/>
+<circle cx="66" cy="64.0" r="6" fill="#f85149"/>
+<circle cx="86" cy="64.0" r="6" fill="#e3b341"/>
+<circle cx="106" cy="64.0" r="6" fill="#56d364"/>
+<text x="134" y="68.5" font-size="12.5" fill="#8b949e">kali @ secdojo-lab</text>
+<text x="74" y="122" font-size="14" xml:space="preserve"><tspan fill="#56d364" font-weight="bold">❯ </tspan><tspan fill="#e6edf3" font-weight="bold">nmap -sT -Pn -T4 --top-ports 1000 -sV --version-light 10.8.0.100</tspan></text>
+<text x="74" y="144" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">Nmap scan report for 10.8.0.100 (10.8.0.100)</tspan></text>
+<text x="74" y="166" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">Host is up (0.089s latency).</tspan></text>
+<text x="74" y="188" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">Not shown: 991 filtered tcp ports (no-response)</tspan></text>
+<text x="74" y="210" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">PORT      STATE SERVICE       VERSION</tspan></text>
+<text x="74" y="232" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">135/tcp   open  msrpc         Microsoft Windows RPC</tspan></text>
+<text x="74" y="254" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">139/tcp   open  netbios-ssn   Microsoft Windows netbios-ssn</tspan></text>
+<text x="74" y="276" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">445/tcp   open  microsoft-ds  Microsoft Windows Server 2008 R2 - 2012 microsoft-ds</tspan></text>
+<text x="74" y="298" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">3389/tcp  open  ms-wbt-server Microsoft Terminal Services</tspan></text>
+<text x="74" y="320" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">5985/tcp  open  http          Microsoft HTTPAPI httpd 2.0 (SSDP/UPnP)</tspan></text>
+<text x="74" y="342" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">5986/tcp  open  ssl/wsmans?</tspan></text>
+<text x="74" y="364" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">49154/tcp open  unknown</tspan></text>
+<text x="74" y="386" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">49155/tcp open  unknown</tspan></text>
+<text x="74" y="408" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">49165/tcp open  unknown</tspan></text>
+<text x="74" y="430" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">Service Info: OSs: Windows, Windows Server 2008 R2 - 2012; CPE: cpe:/o:microsoft:windows</tspan></text>
+<text x="74" y="452" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">Service detection performed. Please report any incorrect results at </tspan><tspan fill="#58a6ff">https://nmap.org/submit/</tspan><tspan fill="#c9d1d9"> .</tspan></text>
+</svg>

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Handler: an insane AD lab that switches off the whole playbook — lwa7ch</title>
+<meta name="description" content="One external auditor credential, a domain hardened against every standard edge, and a CA certificate sleeping inside LDAP. Flags still pending: this is the hunt as it stands.">
+<meta name="theme-color" content="#0a0a0c">
+<meta property="og:title" content="Handler: an insane AD lab that switches off the whole playbook — lwa7ch">
+<meta property="og:description" content="One external auditor credential, a domain hardened against every standard edge, and a CA certificate sleeping inside LDAP. Flags still pending: this is the hunt as it stands.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0c'/%3E%3Cpath d='M7 11l6 5-6 5' stroke='%23ff3b47' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M16 22h9' stroke='%23ff3b47' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top wrap">
+  <a class="brand" href="../../index.html">lwa7ch<span class="caret">_</span></a>
+  <nav class="navr">
+    <a class="navlink" href="../../index.html">writeups</a>
+    <a class="navlink" href="https://github.com/vLWa7ch" target="_blank" rel="noopener">github</a>
+    <nav class="langs" aria-label="language"><a class="on" href="index.html" hreflang="en">EN</a><a href="fr.html" hreflang="fr">FR</a><a href="ar.html" hreflang="ar">AR</a></nav>
+  </nav>
+</header>
+
+<div class="arthead wrap">
+  <p class="crumb"><a href="../../index.html">lwa7ch_</a> / writeups / htb-handler</p>
+  <h1 class="title">Handler: an insane AD lab that switches off the whole playbook</h1>
+  <p class="subtitle">One external auditor credential, a domain hardened against every standard edge, and a CA certificate sleeping inside LDAP. Flags still pending: this is the hunt as it stands.</p>
+  <div class="meta"><span class="b">HackTheBox</span><span class="b insane">Insane</span><span class="b wip">in progress</span><span>2026-11-22</span><span>·</span><span>2 days</span><span>·</span><span>18 min</span></div>
+  <div class="path"><span class="chip">box VPN</span><span class="sep">→</span><span class="chip">inner VPN (Jake-PC01)</span><span class="sep">→</span><span class="chip">192.168.37.0/24</span><span class="sep">→</span><span class="chip">kerberos-only auditor</span><span class="sep">→</span><span class="chip">roaming cert in LDAP</span><span class="sep">→</span><span class="chip">flags pending</span></div>
+  <div class="meta" style="margin-top:10px"><span class="b">active directory</span><span class="b">kerberos</span><span class="b">adcs</span><span class="b">dpapi</span><span class="b">credential roaming</span><span class="b">hmailserver</span></div>
+</div>
+<div class="wrap">
+  <div class="layout">
+    <article class="art">
+      <p>Handler is an insane-tier Active Directory lab and this is not a victory lap. At the time of publishing I hold deep internal access to htb-airways.htb and zero flags. I am publishing anyway, for two reasons: the lab is a masterclass in taking the usual AD playbook and disabling every single move in it, and writing the state down is how the next session starts fast.</p><p>You begin as an external auditor, ext.dmalik, with one given credential. The domain has NTLM disabled in both directions, LDAP signing and channel binding on, SMB signing on, LLMNR off, no delegation, no gMSA, no LAPS, no trusts. BloodHound comes back with zero abusable edges for anything I hold. Whatever the intended path is, it is not a graph edge.</p>
+      <section id="fingerprint">
+<h2><span class="idx">01</span>Four ports, one of them is a trap</h2>
+<p>From the outside the box exposes exactly four ports: 135, 445, 593 and 8443. Port 8443 looks like HTTPS and is not: the TLS handshake dies mid-stream because it is OpenVPN over TCP. The box IP rotates on every reset, .95.17 through .106.72 across my sessions, so each run starts by rewriting the profile against the current address.</p>
+<figure><img src="../../assets/shots/handler/01-box-fingerprint.png" alt="The complete outer fingerprint. The 8443 &#x27;broken TLS&#x27; is the expected signature of OpenVPN." loading="lazy"><figcaption>The complete outer fingerprint. The 8443 &#x27;broken TLS&#x27; is the expected signature of OpenVPN.</figcaption></figure>
+</section><section id="vpnlayers">
+<h2><span class="idx">02</span>Two VPNs deep</h2>
+<p>The inner network needs the Dmalik-PC01 profile from the lab zip. It embeds a client certificate for Jake-PC01 issued by the lab&#x27;s VPN CA, and it lands you at 10.8.0.2 with a route into 192.168.37.0/24: DC01 at .1, SRV01 at .2, SRV02 at .3. Jake-PC01 is a machine identity with no AD trust behind it, which becomes relevant later when the web vhosts refuse it.</p>
+<p>Two OpenVPN traps each cost me a restart. The pushed IPv6 configuration kills the daemon in this sandboxed environment, so the --pull-filter ignore lines on route-ipv6 and ifconfig-ipv6 are not optional. And a pkill matching your own command line takes your shell with it; the [o]penvpn bracket trick exists for a reason.</p>
+<pre class="cmd" data-cmd="sed &#x27;s/vpn\.htb-airways\.htb/&lt;BOX_IP&gt;/g&#x27; Dmalik-PC01.ovpn &gt; airways-current.ovpn
+sudo openvpn --config airways-current.ovpn --daemon">sed &#x27;s/vpn\.htb-airways\.htb/&lt;BOX_IP&gt;/g&#x27; Dmalik-PC01.ovpn &gt; airways-current.ovpn
+sudo openvpn --config airways-current.ovpn --daemon</pre>
+<figure><img src="../../assets/shots/handler/02-vpn-layers.png" alt="The inner tunnel hands out tun1 and the 192.168.37.0/24 route." loading="lazy"><figcaption>The inner tunnel hands out tun1 and the 192.168.37.0/24 route.</figcaption></figure>
+</section><section id="clock">
+<h2><span class="idx">03</span>The DC that lives in the future</h2>
+<p>The DC clock runs fast and keeps drifting, roughly five minutes every forty-five. Kerberos tolerates five minutes of skew and no more, so clock sync becomes a ritual before every batch: read rootDSE currentTime over LDAP, compute the offset, shift the local clock, and remember how to put it back.</p>
+<p>faketime and LD_PRELOAD cannot save you here. python3.13 on this Kali carries a file capability, and secure-exec strips LD_PRELOAD for capability-marked binaries. System clock it is, and it is reversible.</p>
+<figure><img src="../../assets/shots/handler/03-clock.png" alt="offset 309 seconds at this measurement; observed up to +3692 s." loading="lazy"><figcaption>offset 309 seconds at this measurement; observed up to +3692 s.</figcaption></figure>
+</section><section id="kerberos">
+<h2><span class="idx">04</span>Kerberos or nothing</h2>
+<p>The hardening GPO disables NTLM domain-wide, forces LDAP signing with channel binding, and requires SMB signing. Every tool runs with -k and a ticket cache. Impacket tools that resolve hostnames over SMB need -dc-host passed explicitly, or they die with a confusing &#x27;NTLM is disabled&#x27; error.</p>
+<p>One trap took real time to pin down: gssapi-based tools ignore KRB5CCNAME completely on this host, for the same secure-exec reason as above. Copying the ccache to /tmp/krb5cc_$(id -u), the default path, is what finally made ldap3 and curl see the ticket.</p>
+<pre class="cmd" data-cmd="export KRB5_CONFIG=krb5.conf
+impacket-getTGT &#x27;HTB-AIRWAYS.HTB/ext.dmalik:HTB-AirwaysAudit2026!&#x27; -dc-ip 192.168.37.1
+cp ext.dmalik.ccache /tmp/krb5cc_$(id -u)
+nxc smb dc01.htb-airways.htb -k --use-kcache">export KRB5_CONFIG=krb5.conf
+impacket-getTGT &#x27;HTB-AIRWAYS.HTB/ext.dmalik:HTB-AirwaysAudit2026!&#x27; -dc-ip 192.168.37.1
+cp ext.dmalik.ccache /tmp/krb5cc_$(id -u)
+nxc smb dc01.htb-airways.htb -k --use-kcache</pre>
+<figure><img src="../../assets/shots/handler/04-tgt.png" alt="The auditor TGT works. Note the Server 2025 DC." loading="lazy"><figcaption>The auditor TGT works. Note the Server 2025 DC.</figcaption></figure>
+</section><section id="surface">
+<h2><span class="idx">05</span>The real surface, once inside</h2>
+<p>A full port scan of DC01 pays for itself many times over: nineteen open ports, including 587, an hMailServer submission endpoint with AD-integrated authentication, and 8443 again, a second OpenVPN endpoint living on the DC itself. Hidden services like these only appear with -p-, and that second VPN endpoint is almost certainly the intended pivot.</p>
+<figure><img src="../../assets/shots/handler/05-nmap-dc01.png" alt="DC01&#x27;s full surface. 587 hMailServer and 8443 OpenVPN are the two that matter." loading="lazy"><figcaption>DC01&#x27;s full surface. 587 hMailServer and 8443 OpenVPN are the two that matter.</figcaption></figure>
+<div class="box note"><div class="bt">SRV01 and SRV02</div><p>.2 is a 2022 server with 445/3389/5985; .3 is a 2019 server with 445/1433/5985, the MSSQL host whose SPN we kerberoast. Neither gave the auditor account a single working login.</p></div>
+</section><section id="kerberoast">
+<h2><span class="idx">06</span>Kerberoast: one SPN, no RC4</h2>
+<p>Exactly one service account is kerberoastable: svc_sql, holding the MSSQL SPN for SRV02. The KDC refuses RC4, so the ticket comes back AES256 only, and CPU cracking is not a plan, it is a way to burn a laptop. AS-REP roast returns nobody. No gMSA, no delegation anywhere. This lab has genuinely thought about the standard ladder.</p>
+<pre class="cmd" data-cmd="impacket-GetUserSPNs -k -no-pass -dc-host dc01.htb-airways.htb \
+  &#x27;HTB-AIRWAYS.HTB/ext.dmalik&#x27; -request -outputfile kerberoast.txt">impacket-GetUserSPNs -k -no-pass -dc-host dc01.htb-airways.htb \
+  &#x27;HTB-AIRWAYS.HTB/ext.dmalik&#x27; -request -outputfile kerberoast.txt</pre>
+<figure><img src="../../assets/shots/handler/06-kerberoast.png" alt="One line out of GetUserSPNs. AES256 ($krb5tgs$18) only." loading="lazy"><figcaption>One line out of GetUserSPNs. AES256 ($krb5tgs$18) only.</figcaption></figure>
+</section><section id="bloodhound">
+<h2><span class="idx">07</span>BloodHound says no</h2>
+<p>The collection runs clean over LDAPS after the LDAP-signing refusal, which is itself a finding. Sixty-six users, seventy-eight groups, four GPOs, three computers, zero trusts. And for every principal I hold, ext.dmalik, External-Audit, the audit and helpdesk and all-staff groups, exactly zero abusable ACEs.</p>
+<p>When the graph comes back empty on a hardened domain, that is information, not failure. It means the path lives outside the ACL graph, in data, in services, in certificates. That realization is where this hunt actually started.</p>
+<figure><img src="../../assets/shots/handler/07-bloodhound.png" alt="66 users, 0 trusts, and not one abusable edge for the auditor." loading="lazy"><figcaption>66 users, 0 trusts, and not one abusable edge for the auditor.</figcaption></figure>
+</section><section id="users">
+<h2><span class="idx">08</span>Reading the directory</h2>
+<p>With LDAP read access the directory tells the story of the org: departments, an internal audit team, service accounts, and one pair that jumps out once you know what to look for, w.zhang and w.zhang.adm. The ext.dmalik object is exactly what the flavor text promised: an external auditor from a partner firm, member of a single group, no admincount, nothing else.</p>
+<figure><img src="../../assets/shots/handler/08-ldap-users.png" alt="The auditor&#x27;s own record: one group, no privileges, IT Audit Specialist." loading="lazy"><figcaption>The auditor&#x27;s own record: one group, no privileges, IT Audit Specialist.</figcaption></figure>
+</section><section id="roaming">
+<h2><span class="idx">09</span>Credential roaming, the point of the lab</h2>
+<p>w.zhang&#x27;s object carries msPKIDPAPIMasterKeys and msPKIAccountCredentials. That is Windows credential roaming, and it means a CA-issued certificate and its private key are stored in the directory itself, the key sealed with DPAPI under w.zhang&#x27;s password. The certificate is CN=webmail-access, Client Authentication EKU, issued by the domain CA, and its name matches the Webmail-ClientAuth template pattern. webmail is one of the walled vhosts on the DC.</p>
+<p>This is the box&#x27;s whole theme in one attribute. The certificate sits in LDAP where any authenticated reader can pull it. The private key is the locked half, and everything else in the lab is scaffolding around getting it open.</p>
+<pre class="cmd" data-cmd="python3 ldapq.py &#x27;(&amp;(objectClass=user)(sAMAccountName=w.zhang))&#x27; msPKIAccountCredentials msPKIDPAPIMasterKeys">python3 ldapq.py &#x27;(&amp;(objectClass=user)(sAMAccountName=w.zhang))&#x27; msPKIAccountCredentials msPKIDPAPIMasterKeys</pre>
+<figure><img src="../../assets/shots/handler/09-roaming.png" alt="The roaming attributes: webmail-access certificate plus DPAPI-sealed key material." loading="lazy"><figcaption>The roaming attributes: webmail-access certificate plus DPAPI-sealed key material.</figcaption></figure>
+</section><section id="dpapi">
+<h2><span class="idx">10</span>DPAPI: rebuild, verify, and stop</h2>
+<p>The masterkey blob rebuilds cleanly: 740 bytes extracted from the attribute, parsing without complaint, and DPAPImk2john produces a $DPAPImk hash whose salt regenerates identically on a second run, which proves the rebuild is byte-correct. And then reality arrives: decrypting the sealed keys needs w.zhang&#x27;s password or the domain DPAPI backup key, and this VM cracks at 760 candidates per second, which puts rockyou at roughly five hours per pass. Dead end, declared in writing, so future-me does not grind it again.</p>
+<figure><img src="../../assets/shots/handler/10-dpapimk.png" alt="The $DPAPImk hash, self-verifying through its salt." loading="lazy"><figcaption>The $DPAPImk hash, self-verifying through its salt.</figcaption></figure>
+<div class="box note"><div class="bt">The discipline that matters on insane labs</div><p>Write the dead ends down with their reason. &#x27;Cracking is slow&#x27; is not a reason. &#x27;760 cand/s on mode 15300, rockyou at ~5 h per hash, no evidence a themed service account uses a dictionary word&#x27; is a reason you can act on later.</p></div>
+</section><section id="smtp">
+<h2><span class="idx">11</span>The mail door</h2>
+<p>DC01:587 runs hMailServer with AD-integrated SMTP AUTH, and the auditor credential authenticates cleanly. Only 587 is exposed, the classic mail ports are all filtered, and the webmail front-end sits behind the 403 wall, so this is the one service where I am a fully authenticated user with a real session. Mail is also where a certificate named webmail-access wants to be used.</p>
+<figure><img src="../../assets/shots/handler/11-smtp.png" alt="250 DC01, AUTH LOGIN, SMTP AUTH SUCCESS as ext.dmalik." loading="lazy"><figcaption>250 DC01, AUTH LOGIN, SMTP AUTH SUCCESS as ext.dmalik.</figcaption></figure>
+</section><section id="adcs">
+<h2><span class="idx">12</span>ADCS: 35 templates, no ESC</h2>
+<p>certipy maps thirty-five templates. The three that matter: HTBA-SmartcardLogon (Smartcard Logon plus Client Authentication, exportable, no security extension) with enrollment rights for w.zhang.adm only; Webmail-ClientAuth (ESS true, Client Authentication) for Domain Admins only; and User, which Domain Users can enroll but with an EFS-only EKU that authenticates nothing. Web enrollment is disabled and ManageCA belongs to Administrators. None of ESC1 through ESC17 applies to anything I hold.</p>
+<p>The template layout reads like the lab&#x27;s endgame drawn in advance: w.zhang.adm is the only account that can mint the smartcard certificate, so whatever turns w.zhang into w.zhang.adm is the actual puzzle.</p>
+<pre class="cmd" data-cmd="certipy-ad find -k -no-pass -dc-host dc01.htb-airways.htb -dc-ip 192.168.37.1 -stdout">certipy-ad find -k -no-pass -dc-host dc01.htb-airways.htb -dc-ip 192.168.37.1 -stdout</pre>
+<figure><img src="../../assets/shots/handler/12-adcs.png" alt="The enrollment rights are the map: w.zhang.adm holds the smartcard door." loading="lazy"><figcaption>The enrollment rights are the map: w.zhang.adm holds the smartcard door.</figcaption></figure>
+</section><section id="wall">
+<h2><span class="idx">13</span>The 403 wall</h2>
+<p>Every vhost on DC01, webmail, chat, geo, sts, certauth.sts, returns 403 on every path, including random probe paths, which makes it a site-level authorization rule rather than missing content. There is no HTTP SPN in the domain, so Kerberos SSO over HTTP is off the table, and the Jake-PC01 VPN certificate does not satisfy the wall either. Port 80 answers 500 at the root and 404 everywhere else.</p>
+<p>A 403 that never varies is a locked door with a name plate. certauth.sts is the plate: something on the other side authenticates clients by certificate, and the roaming certificate in LDAP is shaped exactly like the key.</p>
+<figure><img src="../../assets/shots/handler/13-web-403.png" alt="Uniform 403 across all vhosts: a wall, not a 404." loading="lazy"><figcaption>Uniform 403 across all vhosts: a wall, not a 404.</figcaption></figure>
+</section><section id="deadends">
+<h2><span class="idx">14</span>Dead ends, priced</h2>
+<p>Confirmed and closed, so nobody regrinds them, including me:</p>
+<table><thead><tr><th>x</th><th>result</th><th>why</th></tr></thead><tbody><tr><td>Password spray of the given password (53 users)</td><td>only ext.dmalik</td><td>by design</td></tr><tr><td>WinRM as auditor on all three hosts</td><td>credentials rejected</td><td>the audit account is not management material</td></tr><tr><td>MSSQL login as auditor</td><td>refused</td><td>only svc_sql is a SQL login</td></tr><tr><td>ACL / BloodHound paths</td><td>0 abusable ACEs</td><td>hardened graph, verified twice</td></tr><tr><td>Delegation, gMSA, LAPS, trusts</td><td>none exist</td><td>checked, absent by design</td></tr><tr><td>ADCS ESC1-ESC17</td><td>no applicable path</td><td>template rights are w.zhang.adm / DA only</td></tr><tr><td>SYSVOL cpasswords and scripts</td><td>none</td><td>audited, clean</td></tr><tr><td>Web fuzz, Kerberos SSO, Jake-cert mTLS</td><td>403 wall</td><td>site-level authorization</td></tr><tr><td>Cracking svc_sql AES256 or the DPAPImk</td><td>dead</td><td>declared: see the DPAPI section</td></tr></tbody></table>
+</section><section id="chain">
+<h2><span class="idx">15</span>The chain, as far as I can read it</h2>
+<p>The intended path is legible even unfinished: the w.zhang roaming certificate is the key to the webmail door (certauth.sts strongly suggests certificate-based client auth behind the 403), webmail as w.zhang yields something that becomes w.zhang.adm, the only account allowed to enroll the smartcard template, and smartcard logon closes the loop to domain admin. The alternates planted in the directory are b.miller, Ground Systems Admin and DnsAdmins, a DC SYSTEM path through a DNS plugin DLL, and svc_wic, granted SeRelabelPrivilege by a GPO.</p>
+<p>The step I have not cracked is the private key. The live lead is the DC-side OpenVPN endpoint on 8443: my working theory is that the webmail front-end trusts clients coming from the DC-side segment, and that the second VPN is how you become one. That is exactly where the next session resumes.</p>
+<div class="status">Status: internal access confirmed, flags pending. Next run starts at the DC-side OpenVPN pivot (ovpn-dc, TCP only, --float).</div>
+</section>
+      <nav class="next">
+        <a href="../secdojo-windows-lab/index.html">← Two boxes, no domain: from an SCF bait to a blind LFI</a>
+        <a href="../../index.html">↑ writeups</a>
+      </nav>
+    </article>
+    <aside class="toc">
+      <div class="toch">toc</div>
+      <a href="#fingerprint"><span class="n">01</span>Four ports, one of them is a trap</a><a href="#vpnlayers"><span class="n">02</span>Two VPNs deep</a><a href="#clock"><span class="n">03</span>The DC that lives in the future</a><a href="#kerberos"><span class="n">04</span>Kerberos or nothing</a><a href="#surface"><span class="n">05</span>The real surface, once inside</a><a href="#kerberoast"><span class="n">06</span>Kerberoast: one SPN, no RC4</a><a href="#bloodhound"><span class="n">07</span>BloodHound says no</a><a href="#users"><span class="n">08</span>Reading the directory</a><a href="#roaming"><span class="n">09</span>Credential roaming, the point of the lab</a><a href="#dpapi"><span class="n">10</span>DPAPI: rebuild, verify, and stop</a><a href="#smtp"><span class="n">11</span>The mail door</a><a href="#adcs"><span class="n">12</span>ADCS: 35 templates, no ESC</a><a href="#wall"><span class="n">13</span>The 403 wall</a><a href="#deadends"><span class="n">14</span>Dead ends, priced</a><a href="#chain"><span class="n">15</span>The chain, as far as I can read it</a>
+    </aside>
+  </div>
+</div>
+<footer class="foot wrap">
+  <span>© 2026 lwa7ch — Terminal captures rendered with pyclishot. Site hand-built, no framework.</span>
+  <span>Heads up: these writeups contain full solutions, flags and lab credentials. All targets are legal CTF lab platforms.</span>
+</footer>
+<script>
+document.querySelectorAll('pre.cmd').forEach(function(pre){
+  var b=document.createElement('button');b.className='copy';b.type='button';b.textContent='copy';
+  b.addEventListener('click',function(){
+    var t=pre.getAttribute('data-cmd')||pre.textContent;
+    navigator.clipboard.writeText(t).then(function(){b.textContent='ok';setTimeout(function(){b.textContent='copy';},1300);});
+  });
+  pre.appendChild(b);
+});
+</script>
+</body>
+</html>

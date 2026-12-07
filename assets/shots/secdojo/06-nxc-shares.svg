@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="755" height="432" viewBox="0 0 755 432" font-family="'DejaVu Sans Mono',monospace">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#05070b"/><stop offset="1" stop-color="#120b24"/></linearGradient>
+</defs>
+<rect width="755" height="432" fill="url(#bg)"/>
+<g fill="none" stroke="#8957e5" stroke-width="2">
+<rect x="53" y="63" width="649" height="326" rx="3" stroke-opacity="0.207"/>
+<rect x="51" y="61" width="653" height="330" rx="5" stroke-opacity="0.194"/>
+<rect x="49" y="59" width="657" height="334" rx="7" stroke-opacity="0.179"/>
+<rect x="47" y="57" width="661" height="338" rx="9" stroke-opacity="0.164"/>
+<rect x="45" y="55" width="665" height="342" rx="11" stroke-opacity="0.148"/>
+<rect x="43" y="53" width="669" height="346" rx="13" stroke-opacity="0.132"/>
+<rect x="41" y="51" width="673" height="350" rx="15" stroke-opacity="0.116"/>
+<rect x="39" y="49" width="677" height="354" rx="17" stroke-opacity="0.101"/>
+<rect x="37" y="47" width="681" height="358" rx="19" stroke-opacity="0.086"/>
+<rect x="35" y="45" width="685" height="362" rx="21" stroke-opacity="0.073"/>
+<rect x="33" y="43" width="689" height="366" rx="23" stroke-opacity="0.060"/>
+<rect x="31" y="41" width="693" height="370" rx="25" stroke-opacity="0.049"/>
+<rect x="29" y="39" width="697" height="374" rx="27" stroke-opacity="0.040"/>
+<rect x="27" y="37" width="701" height="378" rx="29" stroke-opacity="0.031"/>
+<rect x="25" y="35" width="705" height="382" rx="31" stroke-opacity="0.024"/>
+<rect x="23" y="33" width="709" height="386" rx="33" stroke-opacity="0.019"/>
+<rect x="21" y="31" width="713" height="390" rx="35" stroke-opacity="0.014"/>
+<rect x="19" y="29" width="717" height="394" rx="37" stroke-opacity="0.010"/>
+<rect x="17" y="27" width="721" height="398" rx="39" stroke-opacity="0.008"/>
+<rect x="15" y="25" width="725" height="402" rx="41" stroke-opacity="0.005"/>
+<rect x="13" y="23" width="729" height="406" rx="43" stroke-opacity="0.004"/>
+<rect x="11" y="21" width="733" height="410" rx="45" stroke-opacity="0.003"/>
+<rect x="9" y="19" width="737" height="414" rx="47" stroke-opacity="0.002"/>
+</g>
+<rect x="44" y="44" width="667" height="344" rx="12" fill="#0d1117"/>
+<path d="M44,84v-28a12,12 0 0 1 12,-12h643a12,12 0 0 1 12,12v28z" fill="#161b22"/>
+<line x1="44" y1="84" x2="711" y2="84" stroke="#21262d"/>
+<rect x="44" y="44" width="667" height="344" rx="12" fill="none" stroke="#30363d" stroke-width="1"/>
+<circle cx="66" cy="64.0" r="6" fill="#f85149"/>
+<circle cx="86" cy="64.0" r="6" fill="#e3b341"/>
+<circle cx="106" cy="64.0" r="6" fill="#56d364"/>
+<text x="134" y="68.5" font-size="12.5" fill="#8b949e">kali @ secdojo-lab</text>
+<text x="74" y="122" font-size="14" xml:space="preserve"><tspan fill="#56d364" font-weight="bold">❯ </tspan><tspan fill="#e6edf3" font-weight="bold">netexec smb 10.8.0.100 -u guest -p &#x27;&#x27; --shares</tspan></text>
+<text x="74" y="144" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">SMB         10.8.0.100    445    WIN-8EHFSR9B2UL   [+] WIN-8EHFSR9B2UL\:</tspan></text>
+<text x="74" y="166" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">SMB         10.8.0.100    445    WIN-8EHFSR9B2UL   [+] Enumerated shares</tspan></text>
+<text x="74" y="188" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">Share       Permissions    Remark</tspan></text>
+<text x="74" y="210" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">-----       -----------    ------</tspan></text>
+<text x="74" y="232" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">ADMIN$                      Remote Admin</tspan></text>
+<text x="74" y="254" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">C$                          Default share</tspan></text>
+<text x="74" y="276" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">compta      READ, WRITE     windows lab</tspan></text>
+<text x="74" y="298" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">deepwin     READ, WRITE     windows lab</tspan></text>
+<text x="74" y="320" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">orga        READ, WRITE     windows lab</tspan></text>
+<text x="74" y="342" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">IPC$        READ            Remote IPC</tspan></text>
+<text x="74" y="364" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">print$      READ            Printer Drivers</tspan></text>
+</svg>

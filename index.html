@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>lwa7ch — AD lab writeups</title>
+<meta name="description" content="Heads up: these writeups contain full solutions, flags and lab credentials. All targets are legal CTF lab platforms.">
+<meta name="theme-color" content="#0a0a0c">
+<meta property="og:title" content="lwa7ch — AD lab writeups">
+<meta property="og:description" content="Heads up: these writeups contain full solutions, flags and lab credentials. All targets are legal CTF lab platforms.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0c'/%3E%3Cpath d='M7 11l6 5-6 5' stroke='%23ff3b47' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M16 22h9' stroke='%23ff3b47' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top wrap">
+  <a class="brand" href="index.html">lwa7ch<span class="caret">_</span></a>
+  <nav class="navr">
+    <a class="navlink" href="index.html">writeups</a>
+    <a class="navlink" href="https://github.com/vLWa7ch" target="_blank" rel="noopener">github</a>
+    <nav class="langs" aria-label="language"><a class="on" href="index.html" hreflang="en">EN</a><a href="index.fr.html" hreflang="fr">FR</a><a href="index.ar.html" hreflang="ar">AR</a></nav>
+  </nav>
+</header>
+
+<div class="hero wrap">
+  <h1 class="big">AD lab writeups<span class="red">_</span></h1>
+  <div class="term"><div class="ln"><span class="p">❯</span><span class="c">lwa7ch@kali:~$ whoami</span></div><div class="ln"><span class="p"> </span><span class="c">offensive security researcher. I hunt AD labs and publish</span></div><div class="ln"><span class="p"> </span><span class="c">everything: real command outputs, timings, dead ends, and</span></div><div class="ln"><span class="p"> </span><span class="c">the exact bytes that made each chain work.</span></div><div class="ln"><span class="p">❯</span><span class="c">lwa7ch@kali:~$ ls writeups/</span></div></div>
+  <p class="spoiler">Heads up: these writeups contain full solutions, flags and lab credentials. All targets are legal CTF lab platforms.</p>
+</div>
+<div class="wrap">
+  <p class="listhead">writeups</p>
+  
+<article class="wrow wrap">
+  <div class="wnum">01</div>
+  <div>
+    <a class="wtitle" href="writeups/secdojo-windows-lab/index.html">Two boxes, no domain: from an SCF bait to a blind LFI</a>
+    <p class="wdesc">A workgroup of two standalone 2012 R2 boxes where every classic Windows attack is dead by design. Guest-writable share, SCF bait, a three-second crack, then an 8.3 oracle into a blind file read.</p>
+    <div><span class="b">SecDojo</span><span class="b med">Medium</span><span class="b ok">2/2 flags</span><span class="b">~2 h</span><span class="b">14 min</span></div>
+  </div>
+  <div class="wmeta">2026-12-02</div>
+</article>
+<article class="wrow wrap">
+  <div class="wnum">02</div>
+  <div>
+    <a class="wtitle" href="writeups/htb-handler/index.html">Handler: an insane AD lab that switches off the whole playbook</a>
+    <p class="wdesc">Insane-tier hardened domain: NTLM off, zero graph edges, and a CA certificate sleeping inside LDAP behind DPAPI. Two days in, deep internal access, flags pending, hunt documented as it stands.</p>
+    <div><span class="b">HackTheBox</span><span class="b insane">Insane</span><span class="b wip">in progress</span><span class="b">2 days</span><span class="b">18 min</span></div>
+  </div>
+  <div class="wmeta">2026-11-22</div>
+</article>
+</div>
+<footer class="foot wrap">
+  <span>© 2026 lwa7ch — Terminal captures rendered with pyclishot. Site hand-built, no framework.</span>
+  <span>Heads up: these writeups contain full solutions, flags and lab credentials. All targets are legal CTF lab platforms.</span>
+</footer>
+<script>
+document.querySelectorAll('pre.cmd').forEach(function(pre){
+  var b=document.createElement('button');b.className='copy';b.type='button';b.textContent='copy';
+  b.addEventListener('click',function(){
+    var t=pre.getAttribute('data-cmd')||pre.textContent;
+    navigator.clipboard.writeText(t).then(function(){b.textContent='ok';setTimeout(function(){b.textContent='copy';},1300);});
+  });
+  pre.appendChild(b);
+});
+</script>
+</body>
+</html>
