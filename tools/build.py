@@ -1,0 +1,392 @@
+#!/usr/bin/env python3
+# Build lwa7ch.github.io: 3 home pages (en/fr/ar) + 2 writeups x 3 languages.
+import html as H
+import pathlib
+import sys
+
+sys.path.insert(0, "/tmp/site-build")
+import content_en, content_fr, content_ar  # noqa: E402
+
+SITE = pathlib.Path.home() / "lwa7ch.github.io"
+C = {"en": content_en, "fr": content_fr, "ar": content_ar}
+LANGMETA = {"en": ("en", "ltr"), "fr": ("fr", "ltr"), "ar": ("ar", "rtl")}
+TABS = [("en", "EN"), ("fr", "FR"), ("ar", "AR")]
+W1, W2 = content_en.SEC, content_en.HAN
+ORDER = [W1, W2]
+
+CSS = """
+:root{--bg:#0a0a0c;--surface:#101014;--surface2:#15151b;--border:#23232a;--border2:#2f2f38;
+--text:#e9e7e3;--soft:#cfccc7;--muted:#8f8c97;--faint:#5d5b65;
+--red:#ff3b47;--red-dim:#c22733;--red-bg:#170b0e;
+--green:#3ddc84;--amber:#ffb454;
+--mono:'JetBrains Mono',ui-monospace,'Cascadia Code','Fira Code',Consolas,monospace;
+--sans:'Space Grotesk','Segoe UI',system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--text);text-decoration:none}
+a:hover{color:var(--red)}
+::selection{background:var(--red);color:#fff}
+.wrap{max-width:1100px;margin:0 auto;padding:0 clamp(22px,5vw,48px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:20px;padding-bottom:20px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.brand{font-family:var(--mono);font-weight:700;font-size:15px;letter-spacing:.02em}
+.brand .caret{color:var(--red);animation:blink 1.15s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.brand .caret{animation:none}}
+.navr{display:flex;gap:16px;align-items:center}
+.navlink{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.navlink:hover{color:var(--red)}
+.langs{display:flex;font-family:var(--mono);font-size:12px;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.langs a{padding:6px 11px;color:var(--muted)}
+.langs a:hover{color:var(--text);background:var(--surface2)}
+.langs a.on{color:var(--red);background:var(--red-bg)}
+.hero{padding-top:58px;padding-bottom:6px}
+h1.big{font-size:clamp(30px,5vw,46px);line-height:1.08;letter-spacing:-.015em;margin:0 0 16px}
+h1.big .red{color:var(--red)}
+.term{font-family:var(--mono);font-size:13px;line-height:1.85;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:22px 24px;color:var(--muted);max-width:680px;direction:ltr;text-align:left;margin:26px 0 0}
+.term .ln{display:grid;grid-template-columns:1.4em 1fr;column-gap:.7em}
+.term .p{color:var(--green);user-select:none}
+.term .c{color:var(--text)}
+.spoiler{margin:24px 0 0;font-family:var(--mono);font-size:12px;color:var(--amber);max-width:680px}
+.listhead{font-family:var(--mono);font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.16em;margin:56px 0 0}
+.wrow{display:grid;grid-template-columns:56px minmax(0,1fr) 150px;gap:22px;padding:28px 0 26px;border-top:1px solid var(--border);margin-top:14px}
+.wrow:last-of-type{border-bottom:1px solid var(--border)}
+.wnum{font-family:var(--mono);color:var(--red);font-size:14px;font-weight:700;padding-top:5px}
+.wtitle{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.wrow:hover .wtitle{color:var(--red)}
+.wdesc{color:var(--muted);font-size:15px;margin:9px 0 13px;max-width:660px}
+.b{display:inline-block;font-family:var(--mono);font-size:11px;padding:3px 9px;border:1px solid var(--border2);border-radius:4px;color:var(--muted);margin:0 6px 6px 0}
+.b.med{color:var(--amber);border-color:rgba(255,180,84,.35)}
+.b.insane{color:var(--red);border-color:rgba(255,59,71,.38)}
+.b.ok{color:var(--green);border-color:rgba(61,220,132,.35)}
+.b.wip{color:var(--amber);border-color:rgba(255,180,84,.35)}
+.wmeta{font-family:var(--mono);font-size:12px;color:var(--faint);text-align:end;padding-top:6px}
+.foot{margin-top:70px;padding-top:24px;padding-bottom:44px;border-top:1px solid var(--border);font-family:var(--mono);font-size:12px;color:var(--faint);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.arthead{padding-top:50px;padding-bottom:4px;max-width:780px}
+.crumb{font-family:var(--mono);font-size:12px;color:var(--faint);margin-bottom:20px}
+.crumb a{color:var(--muted)}
+.crumb a:hover{color:var(--red)}
+h1.title{font-size:clamp(26px,4vw,37px);line-height:1.14;letter-spacing:-.015em;margin:0 0 13px}
+.subtitle{color:var(--muted);font-size:17px;line-height:1.55;margin:0 0 20px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--mono);font-size:12px;color:var(--faint);margin:14px 0 4px}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:24px 0 8px;font-family:var(--mono);font-size:11.5px}
+.chip{border:1px solid var(--border2);border-radius:999px;padding:4px 11px;color:var(--muted);background:var(--surface)}
+.sep{color:var(--red);font-size:10px;user-select:none}
+.layout{display:grid;grid-template-columns:minmax(0,780px) 215px;gap:58px;padding-bottom:72px;align-items:start}
+.layout>*{min-width:0}
+.art{min-width:0}
+figure{margin:22px 0 28px;min-width:0}
+img{max-width:100%}
+.toc{position:sticky;top:22px;font-family:var(--mono);font-size:12px;line-height:2.05;padding-top:54px}
+.toch{font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.16em;margin-bottom:8px}
+.toc a{color:var(--muted);display:block}
+.toc a:hover{color:var(--red)}
+.toc .n{color:var(--faint);margin-inline-end:7px}
+h2{display:flex;align-items:baseline;gap:14px;font-size:23px;letter-spacing:-.012em;line-height:1.25;margin:56px 0 15px}
+h2 .idx{font-family:var(--mono);font-size:13px;color:var(--red);font-weight:700;flex:none}
+.art p{margin:0 0 17px;color:var(--soft);max-width:70ch}
+figure{margin:22px 0 28px}
+figure img{width:100%;height:auto;display:block;border-radius:9px;border:1px solid var(--border)}
+figcaption{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-top:10px}
+pre.cmd{position:relative;direction:ltr;text-align:left;background:#0d0d11;border:1px solid var(--border);border-radius:9px;padding:17px 56px 17px 18px;font-family:var(--mono);font-size:12.5px;line-height:1.7;overflow-x:auto;color:#d6d2cc;white-space:pre;margin:20px 0 24px}
+.copy{position:absolute;top:9px;right:9px;font-family:var(--mono);font-size:10.5px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:4px 9px;cursor:pointer}
+.copy:hover{color:var(--red)}
+.flagbox{margin:28px 0;border:1px solid rgba(255,59,71,.42);background:var(--red-bg);border-radius:9px;padding:18px 20px}
+.flagbox .lab{font-family:var(--mono);font-size:10.5px;color:var(--red);letter-spacing:.2em;margin-bottom:9px}
+.flagbox .val{font-family:var(--mono);font-size:14px;color:var(--text);word-break:break-all;direction:ltr;text-align:left}
+.box{border:1px solid var(--border);background:var(--surface);border-radius:9px;padding:18px 20px;margin:24px 0}
+.box .bt{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--text);margin-bottom:9px}
+.box p{margin:0;color:var(--muted);font-size:14.5px;max-width:none}
+.box.warn{border-color:rgba(255,180,84,.36)}
+.box.warn .bt{color:var(--amber)}
+.status{margin:26px 0;border:1px dashed rgba(255,180,84,.5);border-radius:9px;padding:15px 18px;font-family:var(--mono);font-size:12.5px;color:var(--amber)}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px;margin:20px 0 26px}
+th{color:var(--faint);text-align:start;font-weight:400;font-size:10.5px;text-transform:uppercase;letter-spacing:.13em;padding:9px 10px;border-bottom:1px solid var(--border2)}
+td{padding:10px;border-bottom:1px solid var(--border);color:var(--muted);vertical-align:top}
+td:first-child{color:var(--soft)}
+ul.def{padding-inline-start:22px;color:var(--muted);font-size:15px;margin:0 0 18px}
+ul.def li{margin:7px 0}
+.pdf{display:inline-block;font-family:var(--mono);font-size:13px;color:var(--red);border:1px solid rgba(255,59,71,.38);border-radius:7px;padding:10px 16px;margin:6px 0 10px}
+.pdf:hover{background:var(--red-bg)}
+.next{display:flex;justify-content:space-between;gap:18px;border-top:1px solid var(--border);margin-top:56px;padding-top:24px;font-family:var(--mono);font-size:13px;flex-wrap:wrap}
+.next a{color:var(--muted)}
+.next a:hover{color:var(--red)}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}.toc{display:none}.wrow{grid-template-columns:44px minmax(0,1fr)}}
+@media (max-width:600px){body{font-size:15px}.term{font-size:12px}h2{font-size:20px}.wtitle{font-size:19px}.wmeta{display:none}pre.cmd{font-size:11.5px;padding:14px 48px 14px 14px}}
+"""
+
+JS = """
+document.querySelectorAll('pre.cmd').forEach(function(pre){
+  var b=document.createElement('button');b.className='copy';b.type='button';b.textContent='copy';
+  b.addEventListener('click',function(){
+    var t=pre.getAttribute('data-cmd')||pre.textContent;
+    navigator.clipboard.writeText(t).then(function(){b.textContent='ok';setTimeout(function(){b.textContent='copy';},1300);});
+  });
+  pre.appendChild(b);
+});
+"""
+
+FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
+           "%3Crect width='32' height='32' rx='6' fill='%230a0a0c'/%3E"
+           "%3Cpath d='M7 11l6 5-6 5' stroke='%23ff3b47' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E"
+           "%3Cpath d='M16 22h9' stroke='%23ff3b47' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")
+
+
+def e(s):
+    return H.escape(str(s), quote=True)
+
+
+def lang_tabs(cur, base):
+    out = ['<nav class="langs" aria-label="language">']
+    for code, lab in TABS:
+        cls = ' class="on"' if code == cur else ""
+        out.append(f'<a{cls} href="{base[code]}" hreflang="{code}">{lab}</a>')
+    out.append("</nav>")
+    return "".join(out)
+
+
+def base_urls(kind):
+    if kind == "home":
+        return {"en": "index.html", "fr": "index.fr.html", "ar": "index.ar.html"}
+    return {"en": "index.html", "fr": "fr.html", "ar": "ar.html"}
+
+
+def head(title, desc, lang, dirn, depth):
+    up = "../" * depth
+    return f"""<!doctype html>
+<html lang="{lang}" dir="{dirn}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<meta name="theme-color" content="#0a0a0c">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:type" content="website">
+<link rel="icon" href="{FAVICON}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{up}assets/style.css">
+</head>
+<body>
+"""
+
+
+def topbar(cur, base, home_link):
+    return f"""<header class="top wrap">
+  <a class="brand" href="{home_link}">lwa7ch<span class="caret">_</span></a>
+  <nav class="navr">
+    <a class="navlink" href="{home_link}">writeups</a>
+    <a class="navlink" href="https://github.com/vLWa7ch" target="_blank" rel="noopener">github</a>
+    {lang_tabs(cur, base)}
+  </nav>
+</header>
+"""
+
+
+def badge_platform(p):
+    return f'<span class="b">{e(p)}</span>'
+
+
+def badge_diff(d):
+    cls = "insane" if d.lower() == "insane" else "med"
+    return f'<span class="b {cls}">{e(d)}</span>'
+
+
+def badge_status(s):
+    kind, label = s
+    return f'<span class="b {kind}">{e(label)}</span>'
+
+
+def build_home(lang):
+    m = C[lang].HOME
+    langc, dirn = LANGMETA[lang]
+    base = base_urls("home")
+    home = "index.html" if lang == "en" else f"index.{lang}.html"
+    cards = []
+    for i, w in enumerate(ORDER, 1):
+        wm = getattr(C[lang], "SEC" if w is W1 else "HAN")
+        art_dir = f"writeups/{wm['slug']}/"
+        link = art_dir + ("index.html" if lang == "en" else f"{lang}.html")
+        cards.append(f"""
+<article class="wrow wrap">
+  <div class="wnum">0{i}</div>
+  <div>
+    <a class="wtitle" href="{link}">{e(wm["title"])}</a>
+    <p class="wdesc">{e(m["w1_desc"] if w is W1 else m["w2_desc"])}</p>
+    <div>{badge_platform(wm["platform"])}{badge_diff(wm["difficulty"])}{badge_status(wm["status"])}<span class="b">{e(wm["duration"])}</span><span class="b">{e(wm["readtime"])}</span></div>
+  </div>
+  <div class="wmeta">{e(wm["date"])}</div>
+</article>""")
+    term_lines = "".join(
+        f'<div class="ln"><span class="p">{"❯" if i in (0, len(m["term"]) - 1) else " "}</span>'
+        f'<span class="c">{e(l)}</span></div>'
+        for i, l in enumerate(m["term"]))
+    body = f"""
+<div class="hero wrap">
+  <h1 class="big">{e(m["tagline"])}<span class="red">_</span></h1>
+  <div class="term">{term_lines}</div>
+  <p class="spoiler">{e(m["spoiler"])}</p>
+</div>
+<div class="wrap">
+  <p class="listhead">writeups</p>
+  {''.join(cards)}
+</div>
+<footer class="foot wrap">
+  <span>© 2026 lwa7ch — {e(m["foot_note"])}</span>
+  <span>{e(m["spoiler"])}</span>
+</footer>
+<script>{JS}</script>
+</body>
+</html>
+"""
+    out = head(f"lwa7ch — {m['tagline']}", m["spoiler"], langc, dirn, 0)
+    out += topbar(lang, base, home)
+    out += body
+    (SITE / f"index{'' if lang == 'en' else '.' + lang}.html").write_text(out, encoding="utf-8")
+    return f"index{'' if lang == 'en' else '.' + lang}.html"
+
+
+def build_article(w, lang):
+    m = getattr(C[lang], "SEC" if w is W1 else "HAN")
+    langc, dirn = LANGMETA[lang]
+    base = base_urls("art")
+    home = ("../../" if True else "") + ("index.html" if lang == "en" else f"index.{lang}.html")
+    art_file = "index.html" if lang == "en" else f"{lang}.html"
+    other = W2 if w is W1 else W1
+    om = getattr(C[lang], "HAN" if w is W1 else "SEC")
+    other_link = f"../{om['slug']}/" + ("index.html" if lang == "en" else f"{lang}.html")
+
+    toc, secs = [], []
+    for i, s in enumerate(m["sections"], 1):
+        n = f"{i:02d}"
+        toc.append(f'<a href="#{s["id"]}"><span class="n">{n}</span>{e(s["title"])}</a>')
+        parts = [f'<section id="{s["id"]}">', f'<h2><span class="idx">{n}</span>{e(s["title"])}</h2>']
+        for p in s.get("p", []):
+            parts.append(f"<p>{e(p)}</p>")
+        if s.get("cmd"):
+            parts.append(f'<pre class="cmd" data-cmd="{e(s["cmd"])}">{e(s["cmd"])}</pre>')
+        if s.get("img"):
+            caps = s.get("cap")
+            if isinstance(caps, str):
+                caps = [caps] * len(s["img"])
+            for img, cap in zip(s["img"], caps):
+                parts.append(f'<figure><img src="../../assets/shots/{w["shots"]}/{img}" alt="{e(cap)}" loading="lazy">'
+                             f"<figcaption>{e(cap)}</figcaption></figure>")
+        if s.get("flag"):
+            parts.append(f'<div class="flagbox"><div class="lab">FLAG</div><div class="val">{e(s["flag"])}</div></div>')
+        if s.get("box"):
+            bx = s["box"]
+            parts.append(f'<div class="box {bx["type"]}"><div class="bt">{e(bx["title"])}</div><p>{e(bx["text"])}</p></div>')
+        if s.get("table"):
+            rows = "".join(f"<tr><td>{e(r[0])}</td><td>{e(r[1])}</td><td>{e(r[2])}</td></tr>" for r in s["table"])
+            parts.append('<table><thead><tr><th>x</th><th>result</th><th>why</th></tr></thead>'
+                         f"<tbody>{rows}</tbody></table>")
+        if s.get("list"):
+            parts.append('<ul class="def">' + "".join(f"<li>{e(i)}</li>" for i in s["list"]) + "</ul>")
+        if s.get("pdf"):
+            lbl = C[lang].HOME["pdf_label"]
+            parts.append(f'<a class="pdf" href="../../assets/cours_ad_lab.pdf" target="_blank" rel="noopener">⬇ {e(lbl)}</a>')
+        if s.get("status_note"):
+            parts.append(f'<div class="status">{e(s["status_note"])}</div>')
+        parts.append("</section>")
+        secs.append("\n".join(parts))
+
+    chips = '<span class="sep">→</span>'.join(f'<span class="chip">{e(c)}</span>' for c in m["path"])
+    tags = "".join(f'<span class="b">{e(t)}</span>' for t in w["tags"])
+    body = f"""
+<div class="arthead wrap">
+  <p class="crumb"><a href="{home}">lwa7ch_</a> / writeups / {e(w["slug"])}</p>
+  <h1 class="title">{e(m["title"])}</h1>
+  <p class="subtitle">{e(m["subtitle"])}</p>
+  <div class="meta">{badge_platform(w["platform"])}{badge_diff(w["difficulty"])}{badge_status(w["status"])}<span>{e(w["date"])}</span><span>·</span><span>{e(w["duration"])}</span><span>·</span><span>{e(w["readtime"])}</span></div>
+  <div class="path">{chips}</div>
+  <div class="meta" style="margin-top:10px">{tags}</div>
+</div>
+<div class="wrap">
+  <div class="layout">
+    <article class="art">
+      {''.join(f"{e(p)}" and f"<p>{e(p)}</p>" for p in m["intro"])}
+      {''.join(secs)}
+      <nav class="next">
+        <a href="{other_link}">← {e(om["title"])}</a>
+        <a href="{home}">↑ writeups</a>
+      </nav>
+    </article>
+    <aside class="toc">
+      <div class="toch">toc</div>
+      {''.join(toc)}
+    </aside>
+  </div>
+</div>
+<footer class="foot wrap">
+  <span>© 2026 lwa7ch — {e(C[lang].HOME["foot_note"])}</span>
+  <span>{e(C[lang].HOME["spoiler"])}</span>
+</footer>
+<script>{JS}</script>
+</body>
+</html>
+"""
+    out = head(f"{m['title']} — lwa7ch", m["subtitle"], langc, dirn, 2)
+    out += topbar(lang, base, home)
+    out += body
+    d = SITE / "writeups" / w["slug"]
+    d.mkdir(parents=True, exist_ok=True)
+    (d / art_file).write_text(out, encoding="utf-8")
+    return f"writeups/{w['slug']}/{art_file}"
+
+
+# each page inlines its own footer
+
+
+manifest = []
+(SITE / "assets").mkdir(parents=True, exist_ok=True)
+(SITE / "assets/style.css").write_text(CSS, encoding="utf-8")
+manifest.append("assets/style.css")
+for lang in ("en", "fr", "ar"):
+    manifest.append(build_home(lang))
+for w in (W1, W2):
+    for lang in ("en", "fr", "ar"):
+        manifest.append(build_article(w, lang))
+
+README = """# lwa7ch.github.io
+
+Personal writeups site for legal CTF lab hunts (Active Directory, Windows, web).
+Published at **https://lwa7ch.github.io** as a GitHub Pages user site.
+
+## Structure
+
+- `index.html` (+ `index.fr.html`, `index.ar.html`) — home, one per language.
+- `writeups/<slug>/index.html` — English writeup; `fr.html` and `ar.html` are the
+  French and Arabic versions (Arabic is RTL). The language tabs in the top bar
+  switch between them.
+- `assets/shots/` — terminal captures generated with
+  [pyclishot](https://github.com/mpgn/pyclishot) from the real command outputs
+  saved during the hunts.
+- `assets/cours_ad_lab.pdf` — 17-page instructor course (French) built from the
+  SecDojo windows lab hunt.
+- `assets/style.css` — the whole design. No framework, no build step.
+
+## Adding a writeup
+
+1. Create `writeups/<slug>/` with `index.html` (EN), `fr.html`, `ar.html`.
+2. Add a row to the three home pages.
+3. Drop terminal captures in `assets/shots/<slug>/` (pyclishot:
+   `pyclishot -o shot.png "command" @saved-output.txt`).
+4. Commit to `main`; GitHub Pages redeploys automatically.
+
+## License
+
+Writeups (c) LWa7ch. All targets were legal, ephemeral CTF lab platforms.
+Flags and lab credentials are published intentionally, as is standard for
+writeups; every lab instance rotates.
+"""
+(SITE / "README.md").write_text(README, encoding="utf-8")
+manifest.append("README.md")
+
+print("BUILT:")
+for m in manifest:
+    print(" -", m)
+print(f"\n{len(manifest)} files. Site root: {SITE}")
